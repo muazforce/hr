@@ -14,10 +14,6 @@ import {
 import { queryClient } from "../lib/queryClient";
 import { queryKeys } from "../lib/queryKeys";
 
-// ==========================================
-// Crisp Lucide SVG Icon Components
-// ==========================================
-
 function Building2Icon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -237,7 +233,6 @@ export default function DepartmentPage() {
     return mapped.filter((d) => d.departmentName.toLowerCase().includes(query));
   }, [departments, staff, searchQuery]);
 
-  // Executive KPI summary metrics
   const summaryMetrics = useMemo(() => {
     const totalAssignedStaff = staff.filter((s) => s.department).length;
     const avgStaffPerDept = departments.length > 0 ? (totalAssignedStaff / departments.length).toFixed(1) : "0";
@@ -262,7 +257,6 @@ export default function DepartmentPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Page Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -296,7 +290,6 @@ export default function DepartmentPage() {
           </div>
         </div>
 
-        {/* Minimalist Metric Strip */}
         {!loading && (
           <div
             style={{
@@ -388,7 +381,6 @@ export default function DepartmentPage() {
           </div>
         )}
 
-        {/* Search Toolbar */}
         <div
           style={{
             display: "flex",
@@ -445,7 +437,6 @@ export default function DepartmentPage() {
           </span>
         </div>
 
-        {/* Departments Grid */}
         {loading ? (
           <div style={{ textAlign: "center", padding: "80px 0", color: "var(--text-3)" }}>
             <div className="spin" style={{ margin: "0 auto 12px" }} />
@@ -589,7 +580,6 @@ export default function DepartmentPage() {
         )}
       </div>
 
-      {/* Add Department Modal */}
       <AnimatePresence>
         {showAddModal && (
           <div

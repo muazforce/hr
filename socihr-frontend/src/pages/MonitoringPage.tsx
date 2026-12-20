@@ -23,8 +23,8 @@ import {
 } from "../services/api";
 import { queryClient } from "../lib/queryClient";
 import { queryKeys } from "../lib/queryKeys";
+import "./MonitoringPage.css";
 
-// Simple debounce hook
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -41,7 +41,6 @@ const PLATFORM_COLORS: Record<string, string> = {
 
 const COMPANY_COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b"];
 
-// Frontend implementation of TickHelper.cs to calculate ticks at action level
 const calculateTicks = (_platformName: string, isLiked: boolean, isCommented: boolean, isShared: boolean) => {
   const expected = 3;
   let ticked = 0;
@@ -51,7 +50,6 @@ const calculateTicks = (_platformName: string, isLiked: boolean, isCommented: bo
   return { ticked, missed: expected - ticked, expected };
 };
 
-// Parse DateOnly string (YYYY-MM-DD) without timezone shift
 function parseDateOnly(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -72,7 +70,6 @@ function toTitleCase(str: string): string {
     .join(" ");
 }
 
-
 export default function MonitoringPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<MonitoringSession[]>([]);
@@ -89,38 +86,28 @@ export default function MonitoringPage() {
   const [bulkReason, setBulkReason] = useState("");
   const [savingBulk, setSavingBulk] = useState(false);
 
-  // Session selector filter & collapse state
   const [sessionSearch, setSessionSearch] = useState("");
   const [selectedMonthFilter, setSelectedMonthFilter] = useState<string>("");
   const [isSessionPanelCollapsed, setIsSessionPanelCollapsed] = useState(false);
 
-  // Track the current session ID to prevent stale async updates from a previous session
-  // bleeding into the current session's engagement state (Bug #2 fix)
   const currentSessionIDRef = useRef<string | null>(null);
 
-
-
-  // Filter state
   const [filterName, setFilterName] = useState("");
   const [filterDept, setFilterDept] = useState("");
   const [filterCompany, setFilterCompany] = useState("");
   const [filterStaffType, setFilterStaffType] = useState("");
 
-  // Selected staff in split pane checklist
   const [selectedStaffID, setSelectedStaffID] = useState<string | null>(null);
 
-  // Reason modal state — stores all engagementIDs for the staff row so reason applies to all posts
   const [reasonModal, setReasonModal] = useState<{ staffName: string; engagementIDs: string[]; current: string } | null>(null);
   const [reasonInput, setReasonInput] = useState("");
   const [savingReason, setSavingReason] = useState(false);
 
-  // Create session wizard state
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
   const [sessionDate, setSessionDate] = useState(new Date().toISOString().split("T")[0]);
   const [selectedCompanies, setSelectedCompanies] = useState<Set<string>>(new Set());
   const [selectedPlatforms, setSelectedPlatforms] = useState<Set<string>>(new Set());
 
-  // Confirmation dialog (replaces native confirm/alert)
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
     title: string;
@@ -131,18 +118,15 @@ export default function MonitoringPage() {
     danger?: boolean;
   }>({ isOpen: false, title: "", message: "", onConfirm: () => {} });
   
-  // Add Staff Modal
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
   const [allStaff, setAllStaff] = useState<Staff[]>([]);
   const [selectedStaffForAdd, setSelectedStaffForAdd] = useState<Set<string>>(new Set());
   const [addingStaff, setAddingStaff] = useState(false);
 
-  // Remove Staff Modal (staff yang sudah ada dalam sesi)
   const [showRemoveStaffModal, setShowRemoveStaffModal] = useState(false);
   const [selectedStaffForRemove, setSelectedStaffForRemove] = useState<Set<string>>(new Set());
   const [removeSearch, setRemoveSearch] = useState("");
 
-  // Edit session state (reuses wizard UI)
   const [showEdit, setShowEdit] = useState(false);
   const [editSession, setEditSession] = useState<MonitoringSession | null>(null);
   const [editDate, setEditDate] = useState("");
@@ -151,10 +135,8 @@ export default function MonitoringPage() {
   const [editWizardStep, setEditWizardStep] = useState<1 | 2 | 3>(1);
   const [editSaving, setEditSaving] = useState(false);
 
-  // Debounced filter for name (avoids re-render on every keystroke)
   const debouncedFilterName = useDebounce(filterName, 300);
 
-  // Group sessions by month (YYYY-MM)
   const monthGroups = useMemo(() => {
     const map = new Map<string, { key: string; label: string; year: number; month: number; count: number }>();
     for (const s of sessions) {
@@ -172,13 +154,11 @@ export default function MonitoringPage() {
     return Array.from(map.values()).sort((a, b) => b.key.localeCompare(a.key));
   }, [sessions]);
 
-  // Active month filter (defaults to latest month with sessions)
   const activeMonthFilter = useMemo(() => {
     if (selectedMonthFilter !== "") return selectedMonthFilter;
     return monthGroups.length > 0 ? monthGroups[0].key : "all";
   }, [selectedMonthFilter, monthGroups]);
 
-  // Filtered sessions based on month pill & search
   const filteredSessions = useMemo(() => {
     return sessions.filter((s) => {
       if (activeMonthFilter !== "all") {
@@ -200,7 +180,6 @@ export default function MonitoringPage() {
     });
   }, [sessions, activeMonthFilter, sessionSearch]);
 
-  // Active session's month key
   const activeSessionMonthKey = useMemo(() => {
     if (!selectedSession) return null;
     const d = parseDateOnly(selectedSession.sessionDate);
@@ -249,7 +228,6 @@ export default function MonitoringPage() {
       .finally(() => setLoading(false));
   }, []);
   
-  // Load all staff when add staff modal opens
   useEffect(() => {
     if (showAddStaffModal) {
       queryClient.fetchQuery({ queryKey: queryKeys.staff.list(), queryFn: () => getStaffList() })
@@ -262,7 +240,6 @@ export default function MonitoringPage() {
   function openCreateModal() {
     setWizardStep(1);
     setSessionDate(new Date().toISOString().split("T")[0]);
-    // Default: select ALL companies
     setSelectedCompanies(new Set(companies.map((c) => c.companyID)));
     setSelectedPlatforms(new Set());
     setShowCreate(true);
@@ -299,18 +276,16 @@ export default function MonitoringPage() {
   }
 
   async function handleSelectSession(session: MonitoringSession) {
-    // Record the session we're switching TO before any async work
     const thisSessionID = session.sessionID;
     currentSessionIDRef.current = thisSessionID;
 
     setSelectedSession(session);
-    setSelectedStaffID(null); // Reset selection
+    setSelectedStaffID(null);
     setFilterName("");
     setFilterDept("");
     setFilterCompany("");
     setFilterStaffType("");
 
-    // If engagements for this session are already cached, show immediately
     const cachedEng = queryClient.getQueryData<Engagement[]>(queryKeys.sessions.engagements(thisSessionID));
     if (cachedEng) {
       setEngagements(cachedEng);
@@ -325,7 +300,6 @@ export default function MonitoringPage() {
         queryKey: queryKeys.sessions.engagements(thisSessionID),
         queryFn: () => getEngagements(thisSessionID),
       });
-      // Only apply if the user hasn't switched to yet another session while we were loading
       if (currentSessionIDRef.current === thisSessionID) {
         setEngagements(eng);
       }
@@ -338,34 +312,28 @@ export default function MonitoringPage() {
     }
   }
 
-
   async function handleAction(eng: Engagement, action: "like" | "comment" | "share", value: boolean) {
     const sessionAtClick = currentSessionIDRef.current;
 
-    // Snapshot original values for revert on error
     const originalLiked = eng.isLiked;
     const originalCommented = eng.isCommented;
     const originalShared = eng.isShared;
     const originalStatus = eng.status;
 
-    // Compute optimistic new values
     const newLiked = action === "like" ? value : eng.isLiked;
     const newCommented = action === "comment" ? value : eng.isCommented;
     const newShared = action === "share" ? value : eng.isShared;
     const completed = newLiked && newCommented && newShared;
     const newStatus = completed ? "Completed" : "Missed";
 
-    // Immediate optimistic state update
     setEngagements((prev) => prev.map((e) => {
       if (e.engagementID !== eng.engagementID) return e;
       return { ...e, isLiked: newLiked, isCommented: newCommented, isShared: newShared, status: newStatus };
     }));
     
     try {
-      // Fire-and-forget update to backend; optimistic state is already exact
       await updateEngagementAction(eng.engagementID, action, value);
     } catch (err) {
-      // Revert to original values and notify user on error
       if (currentSessionIDRef.current === sessionAtClick) {
         setEngagements((prev) => prev.map((e) => {
           if (e.engagementID !== eng.engagementID) return e;
@@ -528,13 +496,11 @@ export default function MonitoringPage() {
 
   async function handleAddStaffToSession() {
     if (!selectedSession || selectedStaffForAdd.size === 0) return;
-    // Capture session at call time to guard against session switch mid-request
     const sessionIDAtCall = currentSessionIDRef.current;
     setAddingStaff(true);
     try {
       const result = await addStaffToSession(selectedSession.sessionID, Array.from(selectedStaffForAdd));
       alert(`${result.addedStaffCount} staff added successfully!`);
-      // Only refresh engagements if we're still on the same session
       if (currentSessionIDRef.current === sessionIDAtCall && sessionIDAtCall) {
         const eng = await getEngagements(sessionIDAtCall);
         if (currentSessionIDRef.current === sessionIDAtCall) {
@@ -553,10 +519,8 @@ export default function MonitoringPage() {
     e.stopPropagation();
     setEditSession(session);
     setEditDate(session.sessionDate);
-    // Pre-select currently active companies from session
     const coIDs = new Set(session.companies?.map(c => c.companyID) ?? []);
     setEditCompanies(coIDs);
-    // Pre-select platforms from session posts (unique platform IDs)
     const platIDs = new Set(session.posts.map(p => p.platformID));
     setEditPlatforms(platIDs);
     setEditWizardStep(1);
@@ -573,11 +537,9 @@ export default function MonitoringPage() {
         companyIDs: Array.from(editCompanies),
         platformIDs: Array.from(editPlatforms),
       });
-      // Update local state
       setSessions(prev => prev.map(s => s.sessionID === updated.sessionID ? updated : s));
       if (selectedSession?.sessionID === updated.sessionID) {
         setSelectedSession(updated);
-        // Reload engagements for the updated session
         const eng = await getEngagements(updated.sessionID);
         setEngagements(eng);
       }
@@ -590,11 +552,8 @@ export default function MonitoringPage() {
     }
   }
 
-
-
   type StaffRow = { staffID: string; staffName: string; department: string; staffType?: string; engagements: Engagement[] };
 
-  // Group engagements by staff (memoized)
   const { allStaffRows, sessionDepts, sessionCompanies } = useMemo(() => {
     const staffMap = new Map<string, StaffRow>();
     engagements.forEach((eng) => {
@@ -619,7 +578,6 @@ export default function MonitoringPage() {
     return { allStaffRows: allRows, sessionDepts: depts, sessionCompanies: companies };
   }, [engagements]);
 
-  // Filtered rows (memoized) — use debounced name filter
   const staffRows = useMemo(() => {
     return allStaffRows.filter((row: StaffRow) => {
       const nameOk = !debouncedFilterName || row.staffName.toLowerCase().includes(debouncedFilterName.toLowerCase());
@@ -629,9 +587,7 @@ export default function MonitoringPage() {
       return nameOk && deptOk && compOk && typeOk;
     });
   }, [allStaffRows, debouncedFilterName, filterDept, filterCompany, filterStaffType]);
-  
-  
-  // Calculate total ticks for stat chips
+
   const totalTicks = useMemo(() => {
     let completed = 0;
     let missed = 0;
@@ -643,20 +599,17 @@ export default function MonitoringPage() {
     return { completed, missed };
   }, [engagements]);
 
-  // Memoized table columns and groups
   const tableData = useMemo(() => {
     if (!selectedSession) {
       return { actionCols: [], coGroups: [], platGroups: [], coEndIndices: new Set() };
     }
 
-    // Build column list with company info — one column per post+action
     const actionCols: {
       postID: string; platformName: string; companyID: string; companyName: string;
       actionKey: "like" | "comment" | "share";
       label: string; disabled?: boolean;
     }[] = [];
 
-    // Sort posts: group by company, then by platform order (FB → IG → TT)
     const platformOrder: Record<string, number> = { Facebook: 0, Instagram: 1, TikTok: 2 };
     let sortedPosts = [...selectedSession.posts].sort((a, b) => {
       const coA = (a.companyName || "").trim().toLowerCase();
@@ -665,7 +618,6 @@ export default function MonitoringPage() {
       return (platformOrder[a.platformName] ?? 99) - (platformOrder[b.platformName] ?? 99);
     });
     
-    // Filter posts by selected company if filter is set
     if (filterCompany) {
       sortedPosts = sortedPosts.filter(p => p.companyID === filterCompany);
     }
@@ -685,7 +637,6 @@ export default function MonitoringPage() {
       );
     });
 
-    // Group columns by company name (not ID) to avoid duplicates
     const coGroups: { companyID: string; name: string; color: string; span: number }[] = [];
     actionCols.forEach((col) => {
       const last = coGroups[coGroups.length - 1];
@@ -702,7 +653,6 @@ export default function MonitoringPage() {
       }
     });
 
-    // Group columns by platform for the middle header row
     const platGroups: { postID: string; postLink: string; platformName: string; color: string; span: number }[] = [];
     actionCols.forEach((col) => {
       const last = platGroups[platGroups.length - 1];
@@ -727,10 +677,8 @@ export default function MonitoringPage() {
     return { actionCols, coGroups, platGroups, coEndIndices };
   }, [selectedSession, filterCompany, companies]);
 
-  // ── Wizard step label helper ──
   const stepLabels = ["Date", "Company", "Platform"];
 
-  // ── Synchronized dual-scrollbar for the engagement table ──
   const tableScrollRef = useRef<HTMLDivElement>(null);
   const topScrollRef = useRef<HTMLDivElement>(null);
   const topSpacerRef = useRef<HTMLDivElement>(null);
@@ -743,7 +691,6 @@ export default function MonitoringPage() {
     }
   }, []);
 
-  // Keep the top scrollbar spacer width in sync with the actual table content width
   useLayoutEffect(() => {
     const syncWidth = () => {
       if (tableScrollRef.current && topSpacerRef.current) {
@@ -754,510 +701,14 @@ export default function MonitoringPage() {
       }
     };
     syncWidth();
-    // Also sync on window resize and filter changes
     window.addEventListener('resize', syncWidth);
     return () => window.removeEventListener('resize', syncWidth);
   }, [engagements, staffRows, filterCompany]);
 
   return (
     <Layout>
-      <style>{`
-        /* ── Monitoring Page Styles ── */
-        .mon-wrap { display: flex; flex-direction: column; gap: 14px; }
-        .mon-hdr { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2px; }
-        .mon-hdr-title { font-size: 1.25rem; font-weight: 600; color: var(--text-1); letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
-        .mon-hdr-sub { font-size: 0.8rem; color: var(--text-3); margin-top: 3px; }
-
-        /* Vertical stack layout */
-        .mon-grid { display: flex; flex-direction: column; gap: 14px; }
-
-        /* Sessions Panel — Modernized Container */
-        .sesh-panel {
-          background: var(--white);
-          border: 1px solid var(--line);
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 1px 3px rgba(15,23,42,0.03);
-          transition: all 0.2s ease;
-        }
-        .sesh-panel-hd {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 14px;
-          border-bottom: 1px solid var(--line);
-          background: var(--panel-soft);
-          flex-shrink: 0;
-          flex-wrap: wrap;
-        }
-        .sesh-panel-label {
-          font-size: 11px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: var(--text-2);
-        }
-        .sesh-panel-count {
-          font-size: 11px;
-          font-weight: 700;
-          color: var(--text-2);
-          background: var(--surface-2);
-          border-radius: 6px;
-          padding: 2px 7px;
-        }
-        .sesh-active-indicator-tag {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 3px 10px;
-          border-radius: 9999px;
-          background: rgba(99,102,241,0.08);
-          border: 1px solid rgba(99,102,241,0.2);
-          color: var(--accent);
-          font-size: 11px;
-        }
-        .sesh-active-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: var(--accent);
-          box-shadow: 0 0 0 2px rgba(99,102,241,0.25);
-        }
-        .sesh-toggle-btn {
-          color: var(--text-3);
-          font-size: 11.5px;
-          height: 28px;
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          padding: 0 8px;
-          border-radius: 6px;
-          transition: all 0.15s ease;
-        }
-        .sesh-toggle-btn:hover {
-          color: var(--text-1);
-          background: var(--surface-2);
-        }
-
-        /* Collapsed Bar */
-        .sesh-collapsed-bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 10px 16px;
-          background: var(--panel);
-          cursor: pointer;
-          transition: background 0.15s ease;
-        }
-        .sesh-collapsed-bar:hover {
-          background: var(--panel-soft);
-        }
-        .sesh-collapsed-info {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-        }
-        .sesh-cal-badge-mini {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          width: 36px;
-          height: 36px;
-          border-radius: 6px;
-          background: var(--accent-soft);
-          border: 1px solid var(--accent-border);
-          flex-shrink: 0;
-        }
-        .sesh-cal-day-mini {
-          font-size: 14px;
-          font-weight: 700;
-          color: var(--accent-text);
-          line-height: 1;
-        }
-        .sesh-cal-month-mini {
-          font-size: 8px;
-          font-weight: 700;
-          text-transform: uppercase;
-          color: var(--accent);
-        }
-        .sesh-collapsed-title {
-          font-size: 12.5px;
-          font-weight: 600;
-          color: var(--text-1);
-        }
-        .sesh-collapsed-meta {
-          font-size: 11px;
-          color: var(--text-3);
-        }
-
-        /* Filter & Controls Toolbar */
-        .sesh-toolbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          padding: 8px 14px;
-          background: var(--panel-soft);
-          border-bottom: 1px solid var(--line);
-          flex-wrap: wrap;
-        }
-        .sesh-months-bar {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-          overflow-x: auto;
-          scrollbar-width: none;
-          max-width: 100%;
-          padding: 2px 0;
-        }
-        .sesh-months-bar::-webkit-scrollbar {
-          display: none;
-        }
-        .sesh-month-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 4px 10px;
-          border-radius: 6px;
-          font-size: 11px;
-          font-weight: 600;
-          border: 1px solid transparent;
-          cursor: pointer;
-          white-space: nowrap;
-          background: transparent;
-          color: var(--text-3);
-          transition: all 0.15s ease;
-        }
-        .sesh-month-pill:hover {
-          color: var(--text-1);
-          background: var(--surface-2);
-        }
-        .sesh-month-pill.active {
-          background: var(--accent);
-          color: white;
-          box-shadow: 0 1px 3px rgba(79, 70, 229, 0.25);
-        }
-        .sesh-pill-count {
-          font-size: 10px;
-          font-weight: 700;
-          padding: 1px 5px;
-          border-radius: 10px;
-          background: rgba(0,0,0,0.06);
-        }
-        .sesh-month-pill.active .sesh-pill-count {
-          background: rgba(255,255,255,0.25);
-          color: white;
-        }
-        .sesh-active-dot-pill {
-          width: 5px;
-          height: 5px;
-          border-radius: 50%;
-          background: #10b981;
-          display: inline-block;
-        }
-
-        .sesh-toolbar-actions {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-shrink: 0;
-          flex-wrap: wrap;
-        }
-        .sesh-search-wrap {
-          position: relative;
-          min-width: 150px;
-        }
-        .sesh-search-inp {
-          width: 100%;
-          height: 28px;
-          padding: 0 8px 0 26px;
-          font-size: 11.5px;
-          border: 1px solid var(--line);
-          border-radius: 6px;
-          background: var(--white);
-          color: var(--text-1);
-          outline: none;
-          transition: border-color 0.15s;
-        }
-        .sesh-search-inp:focus {
-          border-color: var(--accent);
-        }
-        .sesh-search-ico {
-          position: absolute;
-          left: 8px;
-          top: 50%;
-          transform: translateY(-50%);
-          color: var(--text-3);
-          pointer-events: none;
-        }
-
-        /* Session Cards Grid */
-        .sesh-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-          gap: 10px;
-          padding: 12px 14px;
-          max-height: 310px;
-          overflow-y: auto;
-          scrollbar-width: thin;
-        }
-        .sesh-grid::-webkit-scrollbar {
-          width: 6px;
-        }
-        .sesh-grid::-webkit-scrollbar-thumb {
-          background: var(--line-2);
-          border-radius: 3px;
-        }
-
-        /* Modern Card Item */
-        .sesh-card {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 9px 11px;
-          border: 1px solid var(--line);
-          border-radius: 9px;
-          background: var(--white);
-          cursor: pointer;
-          transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-          position: relative;
-          box-shadow: 0 1px 2px rgba(15,23,42,0.02);
-        }
-        .sesh-card:hover {
-          border-color: var(--line-2);
-          transform: translateY(-1px);
-          box-shadow: 0 4px 8px rgba(15,23,42,0.04);
-        }
-        .sesh-card.active {
-          border-color: var(--accent);
-          background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, var(--white) 100%);
-          box-shadow: 0 0 0 1.5px var(--accent), 0 4px 10px rgba(99,102,241,0.08);
-        }
-
-        /* Calendar Date Badge */
-        .sesh-cal-badge {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          width: 44px;
-          height: 48px;
-          border-radius: 8px;
-          background: var(--surface-2);
-          border: 1px solid var(--line);
-          flex-shrink: 0;
-          transition: all 0.15s ease;
-        }
-        .sesh-cal-month {
-          font-size: 8.5px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          color: var(--text-3);
-          line-height: 1;
-        }
-        .sesh-cal-day {
-          font-size: 16px;
-          font-weight: 800;
-          color: var(--text-1);
-          line-height: 1.15;
-        }
-        .sesh-cal-year {
-          font-size: 8px;
-          font-weight: 600;
-          color: var(--text-4);
-          line-height: 1;
-        }
-        .sesh-card.active .sesh-cal-badge {
-          background: var(--accent-soft);
-          border-color: var(--accent-border);
-        }
-        .sesh-card.active .sesh-cal-month {
-          color: var(--accent);
-        }
-        .sesh-card.active .sesh-cal-day {
-          color: var(--accent-text);
-        }
-        .sesh-card.active .sesh-cal-year {
-          color: var(--accent);
-        }
-
-        /* Card Content */
-        .sesh-card-content {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
-        }
-        .sesh-card-header {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .sesh-card-date-txt {
-          font-size: 12px;
-          font-weight: 600;
-          color: var(--text-1);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .sesh-active-badge {
-          font-size: 9px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-          color: var(--accent-text);
-          background: var(--accent-soft);
-          padding: 1px 5px;
-          border-radius: 4px;
-          flex-shrink: 0;
-        }
-        .sesh-card-details {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .sesh-chip-co {
-          font-size: 10.5px;
-          color: var(--text-3);
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-        }
-        .sesh-chip-plats {
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-          font-size: 10.5px;
-          color: var(--text-3);
-          font-weight: 500;
-        }
-        .sesh-plat-dots {
-          display: inline-flex;
-          align-items: center;
-          gap: 2.5px;
-        }
-
-        /* Card Controls Right */
-        .sesh-card-side {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          justify-content: space-between;
-          height: 100%;
-          gap: 6px;
-          flex-shrink: 0;
-        }
-        .sesh-checkbox-wrap {
-          display: flex;
-          align-items: center;
-          cursor: pointer;
-        }
-        .sesh-checkbox-wrap input[type="checkbox"] {
-          accent-color: var(--accent);
-          cursor: pointer;
-          width: 14px;
-          height: 14px;
-        }
-        .sesh-card-actions {
-          display: flex;
-          gap: 2px;
-          opacity: 0;
-          transition: opacity 0.12s;
-        }
-        .sesh-card:hover .sesh-card-actions {
-          opacity: 1;
-        }
-        .sesh-btn-act {
-          width: 22px;
-          height: 22px;
-          padding: 0;
-          border-radius: 4px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border: none;
-          background: transparent;
-          cursor: pointer;
-          transition: background 0.12s;
-        }
-        .sesh-btn-act.edit { color: var(--accent); }
-        .sesh-btn-act.edit:hover { background: var(--accent-soft); }
-        .sesh-btn-act.archive { color: var(--text-3); }
-        .sesh-btn-act.archive:hover { background: var(--surface-2); color: var(--text-1); }
-        .sesh-btn-act.delete { color: var(--red); }
-        .sesh-btn-act.delete:hover { background: var(--red-soft); }
-
-        @media (max-width: 768px) {
-          .sesh-toolbar {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .sesh-toolbar-actions {
-            justify-content: space-between;
-          }
-          .sesh-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        /* Right area */
-        .engage-area { min-width: 0; }
-        .engage-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 32px; background: var(--white); border: 1px dashed var(--line); border-radius: 10px; text-align: center; gap: 6px; }
-        .engage-empty-ico { font-size: 32px; opacity: 0.4; }
-        .engage-empty-title { font-size: 14px; font-weight: 600; color: var(--text-2); }
-        .engage-empty-sub { font-size: 12px; color: var(--text-3); max-width: 280px; line-height: 1.5; }
-
-        /* Matrix card inside right area */
-        .engage-card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,0.03); }
-        .engage-card-hd { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 10px; }
-        .engage-card-title { font-size: 13.5px; font-weight: 600; color: var(--text-1); }
-        .engage-card-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
-        .stats-row { display: flex; gap: 7px; align-items: center; }
-        .stat-chip { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; border: 1px solid; }
-        .chip-g { background: rgba(16,185,129,0.08); color: var(--green-text); border-color: rgba(16,185,129,0.2); }
-        .chip-r { background: rgba(239,68,68,0.08); color: var(--red-text); border-color: rgba(239,68,68,0.2); }
-        .chip-b { background: rgba(99,102,241,0.08); color: var(--accent); border-color: rgba(99,102,241,0.2); }
-
-        /* Filter bar */
-        .filter-bar { display: flex; gap: 7px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--panel-soft); flex-wrap: wrap; }
-        .fi-wrap { position: relative; flex: 1; min-width: 130px; }
-        .fi-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.3; }
-        .fi-inp { width: 100%; height: 32px; padding: 0 9px 0 30px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: var(--white); color: var(--text-1); outline: none; transition: border-color 0.15s; font-family: inherit; box-sizing: border-box; }
-        .fi-inp:focus { border-color: var(--accent); }
-        .fi-sel { height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: var(--white); color: var(--text-1); outline: none; cursor: pointer; font-family: inherit; min-width: 110px; max-width: 145px; transition: border-color 0.15s; }
-        .fi-sel:focus { border-color: var(--accent); }
-
-        /* Bulk bar */
-        .bulk-bar { display: flex; align-items: center; justify-content: space-between; padding: 7px 16px; background: var(--accent-soft); border-bottom: 1px solid rgba(99,102,241,0.12); flex-wrap: wrap; gap: 8px; }
-        .bulk-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 9.5px; font-weight: 700; margin-right: 5px; }
-
-        /* ── Simple Engage Table Explicit Borders ── */
-        .simple-engage-table {
-          border-collapse: separate !important;
-          border-spacing: 0 !important;
-          border-left: 1px solid var(--line, #e2e8f0);
-          border-top: 1px solid var(--line, #e2e8f0);
-          background: var(--white);
-        }
-        .simple-engage-table th,
-        .simple-engage-table td {
-          border-right: 1px solid var(--line, #e2e8f0);
-          border-bottom: 1px solid var(--line, #e2e8f0);
-        }
-        .simple-engage-table .co-boundary {
-          border-right: 2px solid var(--line-2) !important;
-        }
-
-        @media (max-width: 700px) { .sesh-item { min-width: 130px; } }
-      `}</style>
 
       <div className="mon-wrap">
-        {/* ── Header ── */}
         <div className="mon-hdr">
           <div>
             <h1 className="mon-hdr-title">Monitoring Sessions</h1>
@@ -1284,7 +735,6 @@ export default function MonitoringPage() {
           </div>
         </div>
 
-        {/* ── Sessions Strip (Top) ── */}
         <div className="sesh-panel">
           <div className="sesh-panel-hd">
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1363,7 +813,6 @@ export default function MonitoringPage() {
             </div>
           ) : (
             <>
-              {/* Toolbar with Month Navigation and Search */}
               <div className="sesh-toolbar">
                 <div className="sesh-months-bar">
                   <button
@@ -1476,7 +925,6 @@ export default function MonitoringPage() {
                 </div>
               </div>
 
-              {/* Sessions Grid */}
               <div className="sesh-grid">
                 {loading ? (
                   <div className="loader" style={{ padding: 24, gridColumn: "1 / -1" }}><div className="spin" /></div>
@@ -1508,14 +956,12 @@ export default function MonitoringPage() {
                         onClick={() => handleSelectSession(s)}
                         title={`Session: ${dayNum} ${monthShort} ${yearNum}`}
                       >
-                        {/* Mini Calendar Badge */}
                         <div className="sesh-cal-badge">
                           <span className="sesh-cal-month">{monthShort}</span>
                           <span className="sesh-cal-day">{dayNum}</span>
                           <span className="sesh-cal-year">{weekdayStr}</span>
                         </div>
 
-                        {/* Card Content */}
                         <div className="sesh-card-content">
                           <div className="sesh-card-header">
                             <span className="sesh-card-date-txt">
@@ -1547,7 +993,6 @@ export default function MonitoringPage() {
                           </div>
                         </div>
 
-                        {/* Side Actions: Checkbox & Quick Action Buttons */}
                         <div className="sesh-card-side" onClick={(e) => e.stopPropagation()}>
                           <label className="sesh-checkbox-wrap" title="Select for multi-session report export">
                             <input
@@ -1601,9 +1046,7 @@ export default function MonitoringPage() {
           )}
         </div>
 
-        {/* ── Main Content (Full Width) ── */}
         <div className="mon-grid">
-          {/* ══ Engagement Area (Full Width) ══ */}
           <div className="engage-area" style={{ width: "100%" }}>
             {!selectedSession ? (
               <div className="engage-empty">
@@ -1620,7 +1063,6 @@ export default function MonitoringPage() {
               </div>
             ) : (
               <div className="engage-card">
-                {/* Header */}
                 <div className="engage-card-hd">
                   <div>
                     <div className="engage-card-title">Engagement Matrix</div>
@@ -1693,7 +1135,6 @@ export default function MonitoringPage() {
                   </div>
                 </div>
 
-                {/* Filter Bar */}
                 <div className="filter-bar">
                   <div className="fi-wrap">
                     <svg className="fi-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -1721,9 +1162,6 @@ export default function MonitoringPage() {
                   )}
                 </div>
 
-
-
-                {/* ── Engagement Table ── */}
                 {loadingEng ? (
                   <div className="loader" style={{ padding: 32 }}><div className="spin" /> Loading...</div>
                 ) : engagements.length === 0 ? (
@@ -1748,7 +1186,6 @@ export default function MonitoringPage() {
                     
                     return (
                       <div style={{ width: "100%" }}>
-                        {/* Top scrollbar — synced with the table scroll container */}
                         <div
                           ref={topScrollRef}
                           onScroll={() => syncScroll("top")}
@@ -1760,7 +1197,6 @@ export default function MonitoringPage() {
                         >
                           <div ref={topSpacerRef} style={{ height: 1, minWidth: 1 }} />
                         </div>
-                        {/* Main table container */}
                         <div
                           ref={tableScrollRef}
                           onScroll={() => syncScroll("table")}
@@ -1771,7 +1207,6 @@ export default function MonitoringPage() {
                           minWidth: 400 + actionCols.length * 54
                         }}>
                           <thead>
-                            {/* Row 1 — Company */}
                             <tr style={{ background: "var(--panel-soft)" }}>
                               <th rowSpan={3} style={{ ...thStyle, width: 34, fontSize: 11, color: "var(--text-4)" }}>#</th>
                               <th rowSpan={3} style={{ ...thStyle, textAlign: "left", minWidth: 140, fontSize: 11.5, paddingLeft: 12 }}>Staff Name</th>
@@ -1788,7 +1223,6 @@ export default function MonitoringPage() {
                               ))}
                               <th rowSpan={3} style={{ ...thStyle, width: 140 }}>Actions</th>
                             </tr>
-                            {/* Row 2 — Platform */}
                             <tr style={{ background: "var(--panel-soft)" }}>
                               {(() => {
                                 let platColIdx = 0;
@@ -1832,7 +1266,6 @@ export default function MonitoringPage() {
                                 });
                               })()}
                             </tr>
-                            {/* Row 3 — Action */}
                             <tr style={{ background: "var(--panel-soft)" }}>
                               {actionCols.map((col, ci) => {
                                 const platColor = PLATFORM_COLORS[col.platformName] || "var(--accent)";
@@ -1982,7 +1415,6 @@ export default function MonitoringPage() {
         </div>
       </div>
 
-      {/* Bulk Attest Modal */}
       {bulkAttestStaff && typeof document !== "undefined" && createPortal(
         <div
           className="modal-overlay"
@@ -2029,9 +1461,6 @@ export default function MonitoringPage() {
         document.body
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          3-STEP WIZARD MODAL: Create New Session
-         ══════════════════════════════════════════════════════════════ */}
       {showCreate && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 9999 }} onClick={(e) => e.target === e.currentTarget && setShowCreate(false)}>
           <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
@@ -2044,7 +1473,6 @@ export default function MonitoringPage() {
               </button>
             </div>
 
-            {/* Step Progress Indicator */}
             <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 24, padding: "0 4px" }}>
               {stepLabels.map((label, i) => {
                 const stepNum = (i + 1) as 1 | 2 | 3;
@@ -2074,7 +1502,6 @@ export default function MonitoringPage() {
               })}
             </div>
 
-            {/* ── STEP 1: Date ── */}
             {wizardStep === 1 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2107,7 +1534,6 @@ export default function MonitoringPage() {
               </div>
             )}
 
-            {/* ── STEP 2: Company ── */}
             {wizardStep === 2 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2174,7 +1600,6 @@ export default function MonitoringPage() {
               </div>
             )}
 
-            {/* ── STEP 3: Platform ── */}
             {wizardStep === 3 && (
               <form onSubmit={handleCreateSession} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2219,7 +1644,6 @@ export default function MonitoringPage() {
                   </p>
                 </div>
 
-                {/* Summary */}
                 <div style={{ background: "var(--accent-soft)", border: "1px solid var(--accent-border)", borderRadius: 8, padding: "10px 14px" }}>
                   <p style={{ fontSize: 12, fontWeight: 700, color: "var(--text-2)", marginBottom: 4 }}>Session Summary</p>
                   <p style={{ fontSize: 12, color: "var(--text-3)" }}>{new Date(sessionDate + "T00:00:00").toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })}</p>
@@ -2243,9 +1667,6 @@ export default function MonitoringPage() {
         document.body
       )}
       
-      {/* ══════════════════════════════════════════════════════════════
-          EDIT SESSION WIZARD MODAL
-         ══════════════════════════════════════════════════════════════ */}
       {showEdit && editSession && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 9999 }} onClick={(e) => e.target === e.currentTarget && setShowEdit(false)}>
           <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
@@ -2258,7 +1679,6 @@ export default function MonitoringPage() {
               </button>
             </div>
 
-            {/* Step Progress */}
             <div style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 24, padding: "0 4px" }}>
               {(["Date", "Company", "Platform"] as const).map((label, i) => {
                 const stepNum = (i + 1) as 1 | 2 | 3;
@@ -2288,7 +1708,6 @@ export default function MonitoringPage() {
               })}
             </div>
 
-            {/* STEP 1: Date */}
             {editWizardStep === 1 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2321,7 +1740,6 @@ export default function MonitoringPage() {
               </div>
             )}
 
-            {/* STEP 2: Company */}
             {editWizardStep === 2 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2388,7 +1806,6 @@ export default function MonitoringPage() {
               </div>
             )}
 
-            {/* STEP 3: Platform */}
             {editWizardStep === 3 && (
               <form onSubmit={handleEditSession} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div>
@@ -2433,7 +1850,6 @@ export default function MonitoringPage() {
                   </p>
                 </div>
 
-                {/* Summary */}
                 <div style={{ background: "var(--accent-soft)", border: "1px solid var(--accent-border)", borderRadius: 8, padding: "10px 14px" }}>
                   <p style={{ fontSize: 12, fontWeight: 700, color: "var(--text-2)", marginBottom: 4 }}>Changes Summary</p>
                   <p style={{ fontSize: 12, color: "var(--text-3)" }}>{new Date(editDate + "T00:00:00").toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" })}</p>
@@ -2457,9 +1873,6 @@ export default function MonitoringPage() {
         document.body
       )}
 
-      {/* ══════════════════════════════════════════════════════════════
-          ADD STAFF TO SESSION MODAL
-         ══════════════════════════════════════════════════════════════ */}
       {showAddStaffModal && selectedSession && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 9999 }} onClick={(e) => e.target === e.currentTarget && setShowAddStaffModal(false)}>
           <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
@@ -2478,7 +1891,6 @@ export default function MonitoringPage() {
             
             <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid var(--line)", borderRadius: 10, padding: 8 }}>
               {(() => {
-                // Filter to only show staff NOT already in the session
                 const availableStaff = allStaff.filter(staff => !allStaffRows.some(row => row.staffID === staff.staffID));
                 
                 if (availableStaff.length === 0) {
@@ -2564,9 +1976,6 @@ export default function MonitoringPage() {
         document.body
       )}
       
-      {/* ══════════════════════════════════════════════════════════════
-          REMOVE STAFF FROM SESSION MODAL
-         ══════════════════════════════════════════════════════════════ */}
       {showRemoveStaffModal && selectedSession && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay" style={{ position: "fixed", inset: 0, zIndex: 9999 }} onClick={(e) => e.target === e.currentTarget && setShowRemoveStaffModal(false)}>
           <div className="modal-box" style={{ maxWidth: 520 }} onClick={(e) => e.stopPropagation()}>
@@ -2677,7 +2086,6 @@ export default function MonitoringPage() {
         document.body
       )}
 
-      {/* ── Reason Modal ── */}
       {reasonModal && typeof document !== "undefined" && createPortal(
         <div
           className="modal-overlay"
@@ -2719,7 +2127,6 @@ export default function MonitoringPage() {
         document.body
       )}
 
-      {/* ── Confirmation Dialog (replaces native confirm/alert) ── */}
       <ConfirmationDialog
         isOpen={confirmDialog.isOpen}
         title={confirmDialog.title}

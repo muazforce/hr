@@ -40,7 +40,6 @@ export default function UserManualPage() {
         </div>
       </div>
 
-      {/* Tab selector — Video / PDF */}
       <div
         role="tablist"
         aria-label="Pilih format manual"
@@ -83,7 +82,6 @@ export default function UserManualPage() {
         ))}
       </div>
 
-      {/* Content */}
       <div
         style={{
           background: "var(--white)",

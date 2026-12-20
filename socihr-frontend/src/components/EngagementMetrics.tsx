@@ -3,10 +3,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { Clock, CalendarDays, BarChart3 } from "lucide-react";
 import { getSessions, getEngagements, type KpiData } from "../services/api";
 
-const MAX_SESSIONS = 20;      // Max sesi dimuatkan untuk elak timeout
-const CONCURRENCY  = 4;       // Max getEngagements() serentak — bawah pool limit (MaxPoolSize=10)
+const MAX_SESSIONS = 20;
+const CONCURRENCY  = 4;
 
-// Frontend implementation of TickHelper.cs to calculate ticks at action level
 const calculateTicks = (_platformName: string, isLiked: boolean, isCommented: boolean, isShared: boolean) => {
   const expected = 3;
   let ticked = 0;
@@ -26,7 +25,6 @@ interface MetricRow {
   rate: number;
 }
 
-// Memoized table row component to prevent unnecessary re-renders
 const MetricTableRow = memo(({ metric, idx }: { metric: MetricRow; idx: number }) => (
   <motion.tr
     key={metric.id}
@@ -66,7 +64,6 @@ const MetricTableRow = memo(({ metric, idx }: { metric: MetricRow; idx: number }
     </td>
   </motion.tr>
 ));
-
 
 function getDateRange(filter: string): { from?: string; to?: string } {
   const now = new Date();
@@ -128,12 +125,9 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
           },
         ]);
       } else {
-        // Limit to recent 30 sessions to prevent N+1 overload
         const allSessions = await getSessions();
         const limited = allSessions.slice(0, MAX_SESSIONS);
 
-        // Hadkan concurrency: proses CONCURRENCY sesi pada satu masa sahaja.
-        // Promise.all(30 sesi serentak) akan cecah siling sambungan Supabase (14) — kita guna semaphore mudah.
         async function fetchWithLimit<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> {
           const results: T[] = [];
           let index = 0;
@@ -184,12 +178,10 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
           };
         });
 
-        // Sort by date descending
         sessionMetrics.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         setMetrics(sessionMetrics);
       }
     } catch (err) {
-      // Abaikan abort (unmount semasa fetch) — bukan ralat sebenar
       if (err instanceof DOMException && err.name === "AbortError") return;
       console.error("Failed to load metrics:", err);
     } finally {
@@ -205,7 +197,6 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       style={{ marginTop: 24 }}
     >
-      {/* Header with toggle */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-1)", marginBottom: 4 }}>
@@ -236,7 +227,6 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
         </div>
       </div>
 
-      {/* Metrics display */}
       {loading ? (
         <div className="loader" style={{ padding: "40px 0" }}>
           <div className="spin" />
@@ -258,7 +248,6 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
             transition={{ duration: 0.3 }}
           >
             {mode === "overall" ? (
-              // Overall summary view - large cards
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 16 }}>
                 <div style={{ background: "var(--green-soft)", border: "1px solid var(--green-line)", borderRadius: 10, padding: 16, textAlign: "center" }}>
                   <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
@@ -324,7 +313,6 @@ export default function EngagementMetrics({ filter = "month", kpiData: kpiProp }
                 </div>
               </div>
             ) : (
-              // Session-by-session table view
               <div className="tbl-wrap" style={{ maxHeight: 400, overflowY: "auto" }}>
                 <table className="tbl">
                   <thead>

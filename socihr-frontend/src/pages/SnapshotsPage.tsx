@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "motion/react";
 import Layout from "../components/Layout";
 import { getSnapshots, getSnapshot, deleteSnapshot, type DashboardSnapshot } from "../services/api";
 
-
 export default function SnapshotsPage() {
   const navigate = useNavigate();
   const [snapshots, setSnapshots] = useState<DashboardSnapshot[]>([]);
@@ -13,7 +12,6 @@ export default function SnapshotsPage() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  // Side-by-side comparison state
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [compareData, setCompareData] = useState<{ snapA: any; snapB: any } | null>(null);
   const [showCompareModal, setShowCompareModal] = useState(false);
@@ -56,7 +54,7 @@ export default function SnapshotsPage() {
         return prev.filter((item) => item !== id);
       }
       if (prev.length >= 2) {
-        return [prev[1], id]; // keep last and new
+        return [prev[1], id];
       }
       return [...prev, id];
     });
@@ -102,7 +100,6 @@ export default function SnapshotsPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -155,7 +152,6 @@ export default function SnapshotsPage() {
           </div>
         </div>
 
-        {/* Comparison selection helper bar */}
         {snapshots.length >= 2 && (
           <div
             style={{
@@ -241,7 +237,6 @@ export default function SnapshotsPage() {
                       })}
                     </p>
                   </div>
-                  {/* Compare checkbox */}
                   <label
                     onClick={(e) => e.stopPropagation()}
                     style={{
@@ -305,7 +300,6 @@ export default function SnapshotsPage() {
         </div>
       )}
 
-      {/* Snapshot Detail Modal */}
       <AnimatePresence>
         {showDetailModal && (
           <motion.div
@@ -357,7 +351,6 @@ export default function SnapshotsPage() {
                     </div>
                   )}
 
-                  {/* KPI Summary */}
                   {selectedSnapshot.data.kpi && (
                     <div>
                       <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, color: 'var(--text-2)' }}>
@@ -388,7 +381,6 @@ export default function SnapshotsPage() {
                     </div>
                   )}
 
-                  {/* Top Staff */}
                   {selectedSnapshot.data.topStaff && selectedSnapshot.data.topStaff.length > 0 && (
                     <div>
                       <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, color: 'var(--text-2)' }}>
@@ -449,7 +441,6 @@ export default function SnapshotsPage() {
         )}
       </AnimatePresence>
 
-      {/* Snapshot Comparison Modal (Side-by-Side) */}
       <AnimatePresence>
         {showCompareModal && (
           <motion.div
@@ -488,7 +479,6 @@ export default function SnapshotsPage() {
                 <div className="loader" style={{ padding: 40 }}><div className="spin" />Calculating snapshot differences...</div>
               ) : compareData?.snapA?.data && compareData?.snapB?.data ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                  {/* Header info comparison */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
                     <div style={{ padding: 12, borderRadius: 8, background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
@@ -513,7 +503,6 @@ export default function SnapshotsPage() {
                     </div>
                   </div>
 
-                  {/* KPI Delta Table */}
                   {compareData.snapA.data.kpi && compareData.snapB.data.kpi && (
                     <div>
                       <h4 style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, color: 'var(--text-2)' }}>Key Metrics Comparison</h4>

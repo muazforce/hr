@@ -12,36 +12,12 @@ namespace socihr_backend.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class DashboardController : ControllerBase
+public class DashboardController : AppControllerBase
 {
-    private readonly AppDbContext _db;
     private readonly IMemoryCache _cache;
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(30); // B5: TL 30s stale â€” draft fix suggests 5s for leaderboard or explicit invalidation on Engagement mutation
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(30);
 
-    public DashboardController(AppDbContext db, IMemoryCache cache) { _db = db; _cache = cache; }
-
-    // Helper: get DepartmentID for DeptAdmin, null for SuperAdmin
-    private Guid? GetDeptIdRestriction()
-    {
-        if (User.IsInRole("DeptAdmin"))
-        {
-            var claim = User.FindFirst("DepartmentID")?.Value;
-            return claim != null ? Guid.Parse(claim) : null;
-        }
-        return null;
-    }
-
-    private async Task<string?> GetDeptNameRestrictionAsync()
-    {
-        var deptId = GetDeptIdRestriction();
-        if (!deptId.HasValue) return null;
-        return await _db.Departments
-            .Where(d => d.DepartmentID == deptId)
-            .Select(d => d.DepartmentName)
-            .FirstOrDefaultAsync();
-    }
-
-    // ── Helpers ──────────────────────────────────────────
+    public DashboardController(AppDbContext db, IMemoryCache cache) : base(db) { _cache = cache; }
 
     private string CacheKey(string prefix, DateTime? from, DateTime? to) =>
         $"{prefix}|{from?.ToString("yyyyMMdd") ?? "na"}|{to?.ToString("yyyyMMdd") ?? "na"}";
@@ -64,8 +40,6 @@ public class DashboardController : ControllerBase
         return q;
     }
 
-    // Session ikut julat tarikh yang sama seperti engagement (KPI "In selected period").
-    // Nota: tidak disekat ikut department — selaras dengan endpoint trend.
     private IQueryable<MonitoringSession> FilteredSessions(DateTime? from, DateTime? to)
     {
         var q = _db.MonitoringSessions.AsNoTracking();
@@ -82,13 +56,10 @@ public class DashboardController : ControllerBase
         return q;
     }
 
-    // ── Aggregation helpers that run entirely on the server ──
-
     private sealed record KpiTotals(int Staff, int Sessions, int Platforms, int Expected, int Completed, int Missed, double Rate);
 
     private async Task<KpiTotals> ComputeKpiAsync(DateTime? from, DateTime? to, string? deptName = null)
     {
-        // Base staff/sessions counts — filtered by department if DeptAdmin
         var staffQ = _db.Staff.Where(s => s.Status == "Active" && !s.IsArchived);
         if (deptName != null) staffQ = staffQ.Where(s => s.Department == deptName);
         var totalStaff = await staffQ.CountAsync();
@@ -97,7 +68,6 @@ public class DashboardController : ControllerBase
         var totalPlatforms = await _db.Platforms.CountAsync();
 
         var engQ = FilteredEngagements(from, to);
-        // DeptAdmin: filter engagements to only staff in their department
         if (deptName != null)
             engQ = engQ.Where(e => e.Staff!.Department == deptName);
 
@@ -114,7 +84,6 @@ public class DashboardController : ControllerBase
         return new KpiTotals(totalStaff, totalSessions, totalPlatforms, totalExpected, totalCompleted, totalMissed, rate);
     }
 
-    // /api/dashboard/kpi
     [HttpGet("kpi")]
     public async Task<IActionResult> GetKpi([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -129,7 +98,6 @@ public class DashboardController : ControllerBase
         return Ok(new { totalStaff = r.Staff, totalSessions = r.Sessions, totalPlatforms = r.Platforms, totalExpected = r.Expected, totalCompleted = r.Completed, totalMissed = r.Missed, completionRate = r.Rate });
     }
 
-    // /api/dashboard/monthly
     [HttpGet("monthly")]
     public async Task<IActionResult> GetMonthly([FromQuery] int? year)
     {
@@ -156,7 +124,6 @@ public class DashboardController : ControllerBase
         return Ok(data);
     }
 
-    // /api/dashboard/weekly
     [HttpGet("weekly")]
     public async Task<IActionResult> GetWeekly([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -183,7 +150,6 @@ public class DashboardController : ControllerBase
         var sessionIds = sessions.Select(s => s.SessionID).ToList();
         if (sessionIds.Count == 0) { _cache.Set(key, new List<object>(), CacheTtl); return Ok(Array.Empty<object>()); }
 
-        // Aggregate by session in one server-side pass
         var engAgg = await _db.Engagements
             .AsNoTracking()
             .Where(e => sessionIds.Contains(e.SessionID))
@@ -219,7 +185,6 @@ public class DashboardController : ControllerBase
         return Ok(grouped);
     }
 
-    // /api/dashboard/platform-comparison
     [HttpGet("platform-comparison")]
     public async Task<IActionResult> GetPlatformComparison([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -242,7 +207,6 @@ public class DashboardController : ControllerBase
         return Ok(data);
     }
 
-    // /api/dashboard/staff-ranking
     [HttpGet("staff-ranking")]
     public async Task<IActionResult> GetStaffRanking([FromQuery] int limit = 13, [FromQuery] string order = "top", [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null)
     {
@@ -256,7 +220,6 @@ public class DashboardController : ControllerBase
         return Ok(data.Select(d => new { d.StaffID, d.FullName, d.Department, d.Completed, d.Total, d.CompletionRate }).ToList());
     }
 
-    // /api/dashboard/heatmap
     [HttpGet("heatmap")]
     public async Task<IActionResult> GetHeatmap([FromQuery] int? year)
     {
@@ -285,7 +248,6 @@ public class DashboardController : ControllerBase
         return Ok(data);
     }
 
-    // /api/dashboard/company-performance
     [HttpGet("company-performance")]
     public async Task<IActionResult> GetCompanyPerformance([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -295,7 +257,6 @@ public class DashboardController : ControllerBase
 
         var companies = await _db.Companies.AsNoTracking().OrderBy(c => c.CompanyName).ToListAsync();
 
-        // Aggregate engagement ticks per company in one server-side pass
         var engAggQuery = _db.Engagements
             .AsNoTracking()
             .Where(e => e.Post!.CompanyID != null && !e.Session!.IsArchived);
@@ -334,10 +295,6 @@ public class DashboardController : ControllerBase
         _cache.Set(key, result, CacheTtl);
         return Ok(result);
     }
-
-    // ═══════════════════════════════════════════════════════════════
-    // SNAPSHOT ENDPOINTS
-    // ═══════════════════════════════════════════════════════════════
 
     [HttpPost("snapshot/create")]
     public async Task<IActionResult> CreateSnapshot([FromBody] CreateSnapshotRequest req)
@@ -447,8 +404,6 @@ public class DashboardController : ControllerBase
         }
     }
 
-    // ── Snapshot helper methods ──
-
     private async Task<object> GetMonthlyData(int year)
     {
         return await _db.Engagements
@@ -466,8 +421,6 @@ public class DashboardController : ControllerBase
             .ToListAsync();
     }
 
-    // ── Trend (Timeline multi-metric) ───────────────────
-    // /api/dashboard/trend
     [HttpGet("trend")]
     public async Task<IActionResult> GetTrend([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -546,8 +499,6 @@ public class DashboardController : ControllerBase
         return Ok(result);
     }
 
-    // ── Leaderboard (Gamified Rankings) ───────────────────
-    // /api/dashboard/leaderboard
     [HttpGet("leaderboard")]
     public async Task<IActionResult> GetLeaderboard(
         [FromQuery] DateTime? from,
@@ -563,7 +514,6 @@ public class DashboardController : ControllerBase
 
         var ranking = await StaffRankingHelper.GetRanking(_db, "top", null, from, to, filterDept);
 
-        // Get engagement breakdown (likes/comments/shares) per staff
         var staffIds = ranking.Select(r => r.StaffID).ToList();
         var engCounts = await _db.Engagements
             .AsNoTracking()
@@ -595,7 +545,6 @@ public class DashboardController : ControllerBase
             var comments = counts?.Comments ?? 0;
             var shares = counts?.Shares ?? 0;
 
-            // Score formula: (Completed * 10) + (Shares * 3) + (Comments * 2) + (Likes * 1)
             var score = (r.Completed * 10) + (shares * 3) + (comments * 2) + likes;
 
             string tier = r.CompletionRate >= 90 ? "Diamond"
@@ -645,8 +594,6 @@ public class DashboardController : ControllerBase
             .ToListAsync();
     }
 
-    // ── Session Comparison ────────────────────────────────
-    // /api/dashboard/session-comparison?sessionA=xxx&sessionB=yyy
     [HttpGet("session-comparison")]
     public async Task<IActionResult> CompareSessions(
         [FromQuery] Guid sessionA,
@@ -736,7 +683,3 @@ public class DashboardController : ControllerBase
         });
     }
 }
-
-public record CreateSnapshotRequest(string Name, string? FromDate, string? ToDate, string? Notes);
-
-

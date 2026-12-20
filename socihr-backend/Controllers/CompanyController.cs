@@ -13,7 +13,6 @@ public class CompanyController : ControllerBase
     private readonly AppDbContext _db;
     public CompanyController(AppDbContext db) => _db = db;
 
-    // GET /api/company
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -29,7 +28,6 @@ public class CompanyController : ControllerBase
         return Ok(companies);
     }
 
-    // POST /api/company
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCompanyRequest req)
     {
@@ -53,8 +51,6 @@ public class CompanyController : ControllerBase
         });
     }
 
-    // GET /api/company/{id}/performance?from&to — agregat engagement per session
-    // untuk satu company (diguna halaman profil company: carta + jadual per-session)
     [HttpGet("{id:guid}/performance")]
     public async Task<IActionResult> GetPerformance(Guid id, [FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -92,7 +88,6 @@ public class CompanyController : ControllerBase
             .ToListAsync();
         var map = agg.ToDictionary(a => a.SessionID);
 
-        // Hanya session yang ada engagement company ini (elak noise kosong)
         var result = sessions
             .Where(s => map.ContainsKey(s.SessionID))
             .Select(s =>
@@ -122,7 +117,6 @@ public class CompanyController : ControllerBase
         });
     }
 
-    // DELETE /api/company/{id}
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -132,7 +126,6 @@ public class CompanyController : ControllerBase
             if (company == null)
                 return NotFound(new { message = "Company not found." });
 
-            // Check if still referenced in session posts
             var inUse = await _db.SessionPosts.AnyAsync(p => p.CompanyID == id);
             if (inUse)
                 return BadRequest(new { message = "Cannot delete company — it is still referenced in monitoring sessions. Remove it from all sessions first." });
@@ -148,5 +141,3 @@ public class CompanyController : ControllerBase
         }
     }
 }
-
-public record CreateCompanyRequest(string CompanyName);

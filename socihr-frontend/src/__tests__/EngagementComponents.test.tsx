@@ -1,19 +1,6 @@
-/**
- * Component tests untuk sistem staff engagement tracking — React (Vitest + React Testing Library).
- * Fokus: dashboard, leaderboard display, comment/share/like tick UI, render dengan loading/error/empty/data.
- *
- * SETUP (belum auto-install, ikut cadangan):
- *   cd socihr-frontend
- *   npm i -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom
- *   // tambah ke vite.config.ts: test: { environment: 'jsdom', setupFiles: ['./src/__tests__/setup.ts'], globals: true }
- *   npm run test  // atau npx vitest
- *
- * Fail ini HANYA tambah, tidak edit business code.
- */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
-// Mock api module — jangan hit backend sebenar
 vi.mock("../services/api", () => ({
   getDashboardKpi: vi.fn(),
   getStaffRanking: vi.fn(),
@@ -21,8 +8,6 @@ vi.mock("../services/api", () => ({
   updateEngagementAction: vi.fn(),
 }));
 
-// Minimal component stubs mirroring actual UI (avoid importing heavy pages with router)
-// — test contract, bukan full page render
 function TickCheckbox({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label>

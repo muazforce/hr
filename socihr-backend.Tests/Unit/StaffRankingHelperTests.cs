@@ -1,3 +1,4 @@
+using socihr_backend.Contracts;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using socihr_backend.Data;
@@ -6,10 +7,6 @@ using socihr_backend.Models;
 
 namespace socihr_backend.Tests.Unit;
 
-/// <summary>
-/// Unit tests for StaffRankingHelper — scoring 1 tick per checkbox, CompletionRate, sorting.
-/// Guard untuk leaderboard correctness.
-/// </summary>
 public class StaffRankingHelperTests : IDisposable
 {
     private readonly AppDbContext _db;
@@ -34,18 +31,12 @@ public class StaffRankingHelperTests : IDisposable
         _db.MonitoringSessions.Add(sess);
         _db.Platforms.Add(plat);
         _db.SessionPosts.Add(post);
-        // Ali: 2 engagements, 1 fully completed (3 ticks), 1 partial (1 tick) => 4/6
         _db.Engagements.Add(new Engagement { EngagementID = Guid.NewGuid(), SessionID = sess.SessionID, PostID = post.PostID, StaffID = s1.StaffID, IsLiked = true, IsCommented = true, IsShared = true, Status = "Completed" });
         _db.Engagements.Add(new Engagement { EngagementID = Guid.NewGuid(), SessionID = sess.SessionID, PostID = post.PostID, StaffID = s1.StaffID, IsLiked = true, IsCommented = false, IsShared = false, Status = "Missed" });
-        // Budi: 1 engagement, 0 ticks => 0/3
         _db.Engagements.Add(new Engagement { EngagementID = Guid.NewGuid(), SessionID = sess.SessionID, PostID = post.PostID, StaffID = s2.StaffID, IsLiked = false, IsCommented = false, IsShared = false, Status = "Missed" });
-        // link nav
         _db.SaveChanges();
-        // Attach nav for InMemory GroupBy on Staff.FullName (Helper does GroupBy StaffID,FullName,Department — needs nav loaded via Include in query)
-        // InMemory respects nav if we set them
         foreach (var e in _db.Engagements.Include(e => e.Staff).Include(e => e.Session))
         {
-            // Ensure nav not null for filter !e.Staff!.IsArchived && !e.Session!.IsArchived
             e.Staff = _db.Staff.Find(e.StaffID);
             e.Session = _db.MonitoringSessions.Find(e.SessionID);
             e.Post = post;
@@ -58,7 +49,6 @@ public class StaffRankingHelperTests : IDisposable
     {
         var ranking = await StaffRankingHelper.GetRanking(_db, "top", 10);
         ranking.Should().HaveCount(2);
-        // Ali 4/6=67% > Budi 0/3=0%
         ranking[0].FullName.Should().Be("Ali");
         ranking[0].Completed.Should().Be(4);
         ranking[0].Total.Should().Be(6);
@@ -78,7 +68,7 @@ public class StaffRankingHelperTests : IDisposable
     [Fact]
     public async Task GetRanking_FilterByDate_ExcludesOutOfRange()
     {
-        var from = new DateTime(2026, 8, 16); // after session 08-15
+        var from = new DateTime(2026, 8, 16);
         var ranking = await StaffRankingHelper.GetRanking(_db, "top", 10, from, null);
         ranking.Should().BeEmpty();
     }

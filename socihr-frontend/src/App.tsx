@@ -26,7 +26,6 @@ const DepartmentPage      = lazy(() => import("./pages/DepartmentPage"));
 const UsersPage           = lazy(() => import("./pages/UsersPage"));
 const UserManualPage      = lazy(() => import("./pages/UserManualPage"));
 
-
 function PageLoader() {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", gap: 10 }}>
@@ -42,7 +41,6 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-// SuperAdmin-only route — DeptAdmin gets redirected to dashboard
 function SuperAdminRoute({ children }: { children: ReactNode }) {
   const token = localStorage.getItem("token");
   const { isSuperAdmin } = useAuth();
@@ -51,18 +49,15 @@ function SuperAdminRoute({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-// AnimatedRoutes — needs to be inside BrowserRouter to use useLocation
 function AnimatedRoutes() {
   const location = useLocation();
 
   return (
       <Routes location={location} key={location.pathname}>
-        {/* Landing awam — pengguna ber-token terus ke dashboard */}
         <Route path="/" element={localStorage.getItem("token") ? <Navigate replace to="/dashboard" /> : <LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/logo-sphere" element={<Suspense fallback={<PageLoader />}><LogoSphereStudio /></Suspense>} />
 
-        {/* ── Both roles can access these ── */}
         <Route path="/dashboard" element={
           <ProtectedRoute>
             <PageTransition><DashboardPage /></PageTransition>
@@ -99,7 +94,6 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
 
-        {/* ── SuperAdmin only ── */}
         <Route path="/company" element={
           <SuperAdminRoute>
             <CompanyPage />
@@ -141,7 +135,6 @@ function AnimatedRoutes() {
           </SuperAdminRoute>
         } />
 
-        {/* ── User Manual — both roles ── */}
         <Route path="/user-manual" element={
           <ProtectedRoute>
             <PageTransition><UserManualPage /></PageTransition>
@@ -167,7 +160,6 @@ function AppContent() {
 
   const handleMidpoint = () => {
     navigate("/dashboard");
-    // Trigger overlay slide out
     setShowOverlay(false);
   };
 

@@ -2,19 +2,12 @@ import React, { useRef, useState, useCallback, type CSSProperties, type ReactNod
 
 interface GlareHoverProps {
   children: ReactNode;
-  /** Maximum tilt angle in degrees (default: 8) */
   maxTilt?: number;
-  /** Scale on hover (default: 1.015) */
   scale?: number;
-  /** Maximum opacity of the specular glare reflection (default: 0.3) */
   glareMaxOpacity?: number;
-  /** Color of the glare shine (default: "rgba(255, 255, 255, 0.5)") */
   glareColor?: string;
-  /** Border radius in px or CSS string (default: "16px") */
   borderRadius?: string | number;
-  /** Additional inline styles */
   style?: CSSProperties;
-  /** Additional CSS class names */
   className?: string;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
@@ -59,11 +52,9 @@ export default function GlareHover({
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
 
-      // Normalised between -1 and 1
       const xPct = (mouseX / width - 0.5) * 2;
       const yPct = (mouseY / height - 0.5) * 2;
 
-      // Calculate tilt angles (tilt around X axis based on Y pos, tilt around Y axis based on X pos)
       const rotX = -yPct * maxTilt;
       const rotY = xPct * maxTilt;
 
@@ -71,7 +62,6 @@ export default function GlareHover({
         `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(${scale}, ${scale}, ${scale})`
       );
 
-      // Glare position in percent
       setGlarePos({
         x: (mouseX / width) * 100,
         y: (mouseY / height) * 100,
@@ -120,7 +110,6 @@ export default function GlareHover({
     >
       {children}
 
-      {/* Dynamic Specular Glare Reflection Overlay */}
       <div
         aria-hidden="true"
         style={{

@@ -2,7 +2,6 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as d3 from 'd3';
 
-// Precompute the original land sampling once instead of blocking every visitor.
 "use strict";
 const pointInPolygon = (point, polygon) => {
     const [x, y] = point;

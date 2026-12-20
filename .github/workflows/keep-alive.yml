@@ -2,7 +2,6 @@ name: Keep Render awake
 
 on:
   schedule:
-    # Elak minit :00 — GitHub kata beban paling tinggi di awal setiap jam
     - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
 

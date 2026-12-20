@@ -5,7 +5,6 @@ import Layout from "../components/Layout";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import { getArchivedStaff, getArchivedSessions, restoreStaff, restoreSession, deleteStaff, deleteSession, type Staff, type MonitoringSession } from "../services/api";
 
-
 function toTitleCase(str: string): string {
   if (!str) return "";
   return str
@@ -148,7 +147,6 @@ export default function ArchivedPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -186,7 +184,6 @@ export default function ArchivedPage() {
           </div>
         </div>
 
-        {/* Tab Controls */}
         <div style={{ display: "flex", gap: 4, background: "var(--surface)", padding: 3, borderRadius: "var(--r-md)", border: "1px solid var(--line)", width: "fit-content", marginBottom: 20 }}>
           <button
             onClick={() => setActiveTab("staff")}
@@ -226,7 +223,6 @@ export default function ArchivedPage() {
         <div className="loader"><div className="spin" />Loading archived items...</div>
       ) : (
         <>
-          {/* Staff Tab */}
           {activeTab === "staff" && (
             archivedStaff.length === 0 ? (
               <div className="empty">
@@ -310,7 +306,6 @@ export default function ArchivedPage() {
             )
           )}
 
-          {/* Sessions Tab */}
           {activeTab === "sessions" && (
             archivedSessions.length === 0 ? (
               <div className="empty">

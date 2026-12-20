@@ -73,10 +73,9 @@ function getRange(
   }
 }
 
-// ─── Unit Picker Modal ─────────────────────────────────────────────────────────
 interface UnitPickerProps {
   departments: Department[];
-  selectedUnits: string[]; // "__all__" or list of dept names
+  selectedUnits: string[];
   onSelectAll: () => void;
   onToggleDept: (name: string) => void;
   onConfirm: () => void;
@@ -131,7 +130,6 @@ function UnitPickerModal({
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Header */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
             <div style={{
@@ -149,7 +147,6 @@ function UnitPickerModal({
           </p>
         </div>
 
-        {/* All Units toggle */}
         <div
           onClick={() => !loading && onSelectAll()}
           style={{
@@ -188,14 +185,12 @@ function UnitPickerModal({
           )}
         </div>
 
-        {/* Divider */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <div style={{ flex: 1, height: 1, background: "var(--border, rgba(0,0,0,0.08))" }} />
           <span style={{ fontSize: 11, color: "var(--text-3)", fontWeight: 600 }}>OR PICK SPECIFIC</span>
           <div style={{ flex: 1, height: 1, background: "var(--border, rgba(0,0,0,0.08))" }} />
         </div>
 
-        {/* Individual dept list */}
         <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 20 }}>
           {departments.map(dept => {
             const isSelected = !isAll && selectedUnits.includes(dept.departmentName);
@@ -237,7 +232,6 @@ function UnitPickerModal({
           })}
         </div>
 
-        {/* Selection summary */}
         {!isAll && selectedUnits.length > 0 && (
           <div style={{
             padding: "8px 12px", borderRadius: 8, marginBottom: 16,
@@ -248,7 +242,6 @@ function UnitPickerModal({
           </div>
         )}
 
-        {/* Action buttons */}
         <div style={{ display: "flex", gap: 8 }}>
           <button
             className="btn btn-ghost"
@@ -282,7 +275,6 @@ function UnitPickerModal({
   );
 }
 
-// ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function ReportsPage() {
   const { isSuperAdmin } = useAuth();
   const [reportType, setReportType] = useState<ReportType>("latest");
@@ -304,11 +296,10 @@ export default function ReportsPage() {
   const [customShowMonitoringSessions, setCustomShowMonitoringSessions] = useState(true);
   const [generatingCustom, setGeneratingCustom] = useState(false);
 
-  // Unit picker state
   const [unitPickerState, setUnitPickerState] = useState<{
     show: boolean;
     action: "pdf" | "excel" | "custom-pdf" | "custom-excel" | null;
-    selectedUnits: string[]; // "__all__" or dept names
+    selectedUnits: string[];
     loading: boolean;
   }>({ show: false, action: null, selectedUnits: ["__all__"], loading: false });
 
@@ -331,7 +322,6 @@ export default function ReportsPage() {
 
   const { from, to, displayLabel } = getRange(reportType, customFrom, customTo, latestSessionDate, selectedSessionDate);
 
-  // Validate dates before download
   function validateDates(): boolean {
     if (reportType === "custom" && from && to && from > to) {
       alert("Start Date cannot be later than End Date. Please fix your date range.");
@@ -344,7 +334,6 @@ export default function ReportsPage() {
     return true;
   }
 
-  // Open the unit picker (SuperAdmin only) or download directly (DeptAdmin)
   function triggerDownload(action: "pdf" | "excel") {
     if (!validateDates()) return;
     if (isSuperAdmin() && departments.length > 0) {
@@ -354,7 +343,6 @@ export default function ReportsPage() {
     }
   }
 
-  // Resolve actual dept list from picker state
   function resolveDeptsFromPicker(selectedUnits: string[]): string[] {
     if (selectedUnits.includes("__all__")) return [];
     return selectedUnits;
@@ -417,7 +405,6 @@ export default function ReportsPage() {
     }
   }
 
-  // Unit picker handlers
   function handlePickerSelectAll() {
     setUnitPickerState(s => ({ ...s, selectedUnits: ["__all__"] }));
   }
@@ -443,7 +430,6 @@ export default function ReportsPage() {
     }
   }
 
-  // Custom modal "PDF" or "Excel" button
   function handleCustomModalFormat(format: "custom-pdf" | "custom-excel") {
     if (!validateDates()) return;
     if (isSuperAdmin() && departments.length > 0) {
@@ -453,7 +439,6 @@ export default function ReportsPage() {
     }
   }
 
-  // Determine picker UI colors based on action
   const pickerActionLabel = unitPickerState.action === "excel" || unitPickerState.action === "custom-excel"
     ? "Download Excel"
     : "Download PDF";
@@ -477,7 +462,6 @@ export default function ReportsPage() {
       </motion.div>
 
       <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 20, alignItems: "start", maxWidth: 900 }}>
-        {/* Type panel */}
         <motion.div 
           initial={{ opacity: 0, x: -20 }} 
           animate={{ opacity: 1, x: 0 }} 
@@ -510,7 +494,6 @@ export default function ReportsPage() {
           </div>
         </motion.div>
 
-        {/* Generate options */}
         <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2, delay: 0.1 }} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <p className="section-label" style={{ paddingLeft: 0 }}>Report Configuration</p>
 
@@ -574,7 +557,6 @@ export default function ReportsPage() {
             )}
           </div>
 
-          {/* SuperAdmin unit scope hint */}
           {isSuperAdmin() && departments.length > 0 && (
             <motion.div
               initial={{ opacity: 0, y: -4 }}
@@ -600,9 +582,7 @@ export default function ReportsPage() {
 
           <p className="section-label" style={{ paddingLeft: 0, marginTop: 8 }}>Export Document</p>
 
-          {/* Formats Grid */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {/* PDF export */}
             <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }}>
               <div>
                 <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text-1)" }}>Report Document (PDF)</p>
@@ -623,7 +603,6 @@ export default function ReportsPage() {
               </button>
             </div>
 
-            {/* Customizable Report */}
             <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }}>
               <div>
                 <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text-1)" }}>Custom Report</p>
@@ -639,7 +618,6 @@ export default function ReportsPage() {
               </button>
             </div>
 
-            {/* Excel export */}
             <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }}>
               <div>
                 <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--text-1)" }}>Spreadsheet Document (Excel)</p>
@@ -663,7 +641,6 @@ export default function ReportsPage() {
         </motion.div>
       </div>
 
-      {/* Custom Report Modal */}
       {showCustomModal && (
         <div style={{
           position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.4)",
@@ -679,7 +656,6 @@ export default function ReportsPage() {
               Period: <strong>{from}</strong> to <strong>{to}</strong>
             </p>
 
-            {/* Quick preset buttons */}
             <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
               <button
                 type="button"
@@ -779,7 +755,6 @@ export default function ReportsPage() {
         </div>
       )}
 
-      {/* Unit Picker Modal (SuperAdmin only) */}
       <AnimatePresence>
         {unitPickerState.show && (
           <UnitPickerModal

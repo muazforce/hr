@@ -68,7 +68,6 @@ function getRateColor(rate: number) {
   return "red";
 }
 
-// Crisp clean light theme ECharts config
 type BarGradient = { offset: number; color: string }[];
 
 function makeStaffBarOption(data: number[], labels: string[], gradient: BarGradient, palette: ChartPalette, opts?: { barMaxWidth?: number; labelFontSize?: number }) {
@@ -114,22 +113,18 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Toast state
   const [toast, setToast] = useState<ToastState>({ isOpen: false, message: "", type: "success" });
   function showToast(message: string, type: "success" | "error" = "success") {
     setToast({ isOpen: true, message, type });
   }
 
-  // Snapshot modal state
   const [showSnapshotModal, setShowSnapshotModal] = useState(false);
   const [snapshotName, setSnapshotName] = useState("");
   const [snapshotNotes, setSnapshotNotes] = useState("");
   const [savingSnapshot, setSavingSnapshot] = useState(false);
 
-  // Session Comparison modal state
   const [showComparisonModal, setShowComparisonModal] = useState(false);
 
-  // Multi-metric Timeline Trend state
   const [trends, setTrends] = useState<TrendPoint[]>([]);
 
   useEffect(() => {
@@ -141,17 +136,14 @@ export default function DashboardPage() {
     return () => window.removeEventListener("keydown", handler);
   }, [showSnapshotModal]);
 
-  // Heatmap state
   const [heatmapData, setHeatmapData] = useState<{ date: string; completed: number; total: number }[]>([]);
   const currentYear = new Date().getFullYear();
-
 
   useEffect(() => {
     let isCancelled = false;
     const controller = new AbortController();
     const { from, to } = getDateRange(filter, customFrom, customTo);
 
-    // If already in query cache (e.g. from hover prefetch or previous visit), display immediately
     const cachedKpi = queryClient.getQueryData<KpiData>(queryKeys.dashboard.kpi(from, to));
     if (cachedKpi) {
       setKpi(cachedKpi);
@@ -161,9 +153,6 @@ export default function DashboardPage() {
     }
     setError(null);
 
-    // Semua 9 panggilan serentak — selamat kerana 9 < MaxPoolSize(10).
-    // Sequential batch sebelum ini hanya menambah latency (batch2 tunggu batch1 siap).
-    // AbortController cancel request lama bila filter bertukar → animation betul.
     Promise.all([
       getDashboardKpi(from, to, controller.signal),
       getMonthlyTrend(new Date().getFullYear(), controller.signal),
@@ -191,7 +180,6 @@ export default function DashboardPage() {
       setTrends(trendData || []);
       setLoading(false);
 
-      // Save to queryClient cache for instant retrieval & cross-component sharing
       queryClient.setQueryData(queryKeys.dashboard.kpi(from, to), kpiData);
       queryClient.setQueryData(queryKeys.dashboard.monthly(new Date().getFullYear()), monthData);
       queryClient.setQueryData(queryKeys.dashboard.weekly(from, to), weekData);
@@ -215,17 +203,11 @@ export default function DashboardPage() {
     };
   }, [filter, customFrom, customTo]);
 
-  // Hover prefetch — mula fetch data bila tetikus hover atas butang filter.
-  // Bila user klik, data dah dalam cache → paparan hampir serta-merta, tiada loading.
   const prefetchFilter = (filterValue: string) => {
-    // Guard: jangan prefetch kalau tiada token (belum login / token expired)
     if (!localStorage.getItem("token")) return;
-    // Skip kalau filter yang sama dengan yang aktif
     if (filterValue === filter) return;
     const { from, to } = getDateRange(filterValue, customFrom, customTo);
-    // Skip jika dah dalam cache
     if (queryClient.getQueryData(queryKeys.dashboard.kpi(from, to))) return;
-    // Fire-and-forget — simpan ke cache tanpa ubah state
     Promise.all([
       getDashboardKpi(from, to),
       getMonthlyTrend(new Date().getFullYear()),
@@ -246,9 +228,8 @@ export default function DashboardPage() {
       queryClient.setQueryData(queryKeys.dashboard.company(from, to), compData);
       queryClient.setQueryData(queryKeys.dashboard.heatmap(currentYear), heatData);
       queryClient.setQueryData(queryKeys.dashboard.trend(from, to), trendData);
-    }).catch(() => { /* Prefetch gagal — biarkan, fetch biasa akan jalan bila klik */ });
+    }).catch(() => {});
   };
-
 
   const handleCreateSnapshot = async () => {
     if (!snapshotName.trim()) {
@@ -273,7 +254,6 @@ export default function DashboardPage() {
     }
   };
 
-  // Monthly trend option - memoized for performance
   const monthlyOption = useMemo(() => ({
     ...chartBase,
     animation: true,
@@ -310,7 +290,6 @@ export default function DashboardPage() {
     ],
   }), [monthly, palette]);
 
-  // Weekly trend option - memoized for performance
   const weeklyOption = useMemo(() => ({
     ...chartBase,
     animation: true,
@@ -356,7 +335,6 @@ export default function DashboardPage() {
     ],
   }), [weekly, palette]);
 
-  // Platform comparison - memoized for performance
   const platformOption = useMemo(() => {
     const platformGradients: Record<string, LinearGradientObject> = {
       Facebook: new graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "#60a5fa" }, { offset: 1, color: "#1d4ed8" }]),
@@ -388,7 +366,6 @@ export default function DashboardPage() {
     };
   }, [platforms, palette]);
 
-  // Distribution - memoized for performance
   const distributionOption = useMemo(() => {
     const platformColors: Record<string, string> = {
       Facebook: "#1877f2", Instagram: "#e1306c", TikTok: "#374151", LinkedIn: "#0a66c2"
@@ -419,11 +396,8 @@ export default function DashboardPage() {
     };
   }, [platforms, palette]);
 
-  // Multi-metric Trend Area/Line option
   const trendOption = useMemo(() => {
     if (trends.length === 0) return null;
-    // Data sedikit (1–2 session) — tunjukkan simbol titik supaya carta tidak nampak kosong;
-    // data banyak — kekalkan garisan bersih tanpa simbol.
     const sparse = trends.length <= 2;
     const labels = trends.map((t) => t.label);
     const likes = trends.map((t) => t.likes);
@@ -531,8 +505,6 @@ export default function DashboardPage() {
     };
   }, [trends, palette]);
 
-
-  // Staff ranking top - memoized for performance
   const topLabels = useMemo(() => topStaff.map((s) => s.fullName ? s.fullName.split(" ")[0] : "Staff"), [topStaff]);
   const topData = useMemo(() => topStaff.map((s) => Math.round(s.completionRate ?? 0)), [topStaff]);
   const topOption = useMemo(() => makeStaffBarOption(topData, topLabels, [
@@ -540,7 +512,6 @@ export default function DashboardPage() {
     { offset: 1, color: "#16a34a" }
   ], palette), [topData, topLabels, palette]);
 
-  // Staff ranking bottom - memoized for performance
   const bottomLabels = useMemo(() => bottomStaff.map((s) => s.fullName ? s.fullName.split(" ")[0] : "Staff"), [bottomStaff]);
   const bottomData = useMemo(() => bottomStaff.map((s) => Math.round(s.completionRate ?? 0)), [bottomStaff]);
   const bottomOption = useMemo(() => makeStaffBarOption(bottomData, bottomLabels, [
@@ -548,7 +519,6 @@ export default function DashboardPage() {
     { offset: 1, color: "#dc2626" }
   ], palette), [bottomData, bottomLabels, palette]);
 
-  // Company performance chart - memoized
   const companyColors = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b"];
   const companyOption = useMemo(() => ({
     ...chartBase,
@@ -593,8 +563,6 @@ export default function DashboardPage() {
     }],
   }), [companyPerf, palette]);
 
-  // Daily engagement heatmap — calendar grid auto-scoped to the actual data range
-  // (instead of a full empty year) so activity is dense and easy to read at a glance.
   const heatmapRange = useMemo(() => {
     if (heatmapData.length === 0) return null;
     const dates = heatmapData.map(d => d.date.split('T')[0]).sort();
@@ -642,10 +610,8 @@ export default function DashboardPage() {
     }]
   }), [heatmapData, heatmapRange, currentYear, palette]);
 
-  // Keyboard shortcuts for power users (Alex persona)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if inside an input or modal
       if (showSnapshotModal || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
       if (e.key >= "1" && e.key <= "7") {
@@ -668,11 +634,9 @@ export default function DashboardPage() {
     <>
       <Layout>
         <div>
-          {/* Header */}
           <div className="page-hd">
             <div>
               <h1 className="page-title">Dashboard</h1>
-              {/* DeptAdmin department banner */}
               {isDeptAdmin() && deptName && (
                 <div style={{
                   display: "inline-flex", alignItems: "center", gap: 6, marginTop: 6,
@@ -757,7 +721,6 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Date Filter Toolbar — baris sendiri, asing dari butang aksi */}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 20 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-3)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Period:</span>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
@@ -802,9 +765,6 @@ export default function DashboardPage() {
           </div>
         ) : kpi ? (
           <div>
-            {/* ══════════════════════════════════════════════════════════════
-                TIER 1: EXECUTIVE KPI SUMMARY
-                ══════════════════════════════════════════════════════════════ */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 16, marginBottom: 24 }}>
               <KpiCard label="Active Staff" value={kpi.totalStaff} sub="Enrolled in system" colorClass="kpi-indigo" />
               <KpiCard label="Tracked Sessions" value={kpi.totalSessions} sub="In selected period" colorClass="kpi-blue" />
@@ -814,9 +774,6 @@ export default function DashboardPage() {
               <KpiCard label="Overall Compliance" value={`${Math.round(kpi.completionRate)}%`} sub="Action completion rate" colorClass={`kpi-${getRateColor(kpi.completionRate)}`} />
             </div>
 
-            {/* ══════════════════════════════════════════════════════════════
-                TIER 1.5: MULTI-METRIC ENGAGEMENT TIMELINE TREND
-                ══════════════════════════════════════════════════════════════ */}
             {(
               <div className="chart-wrap" style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
@@ -851,11 +808,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* ══════════════════════════════════════════════════════════════
-                TIER 2: CHANNELS & COMPANY BREAKDOWN
-                ══════════════════════════════════════════════════════════════ */}
             <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16, marginBottom: 16 }}>
-              {/* Platform Engagement Breakdown */}
               <div className="chart-wrap">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
                   <p className="chart-label" style={{ marginBottom: 0 }}>Social Platform Compliance (%)</p>
@@ -886,7 +839,6 @@ export default function DashboardPage() {
                 />
               </div>
 
-              {/* Action Distribution Share */}
               <div className="chart-wrap">
                 <p className="chart-label">Completed Action Distribution</p>
                 <div style={{ display: "flex", height: 210, alignItems: "center", position: "relative" }}>
@@ -909,7 +861,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Company Performance Overview (Consolidated Single Source) */}
             {companyPerf.length > 0 && (
               <div className="chart-wrap" style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
@@ -928,7 +879,6 @@ export default function DashboardPage() {
                     opts={{ renderer: 'canvas' }}
                     notMerge={true}
                   />
-                  {/* Company breakdown table */}
                   <AnimatedList stagger={0.03} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {companyPerf.map((c, i) => (
                       <div key={c.companyID} style={{
@@ -959,9 +909,6 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* ══════════════════════════════════════════════════════════════
-                TIER 3: PERFORMANCE TRENDS & STAFF STANDINGS
-                ══════════════════════════════════════════════════════════════ */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
               <div className="chart-wrap">
                 <p className="chart-label">Monthly Volume (This Year)</p>
@@ -987,7 +934,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Staff Standings */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
               <div className="chart-wrap">
                 <p className="chart-label" style={{ color: "var(--green)" }}>Top Performing Staff (% Completion Rate)</p>
@@ -1021,10 +967,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* ══════════════════════════════════════════════════════════════
-                TIER 4: ACTIVITY LOG & SESSION DETAIL
-                ══════════════════════════════════════════════════════════════ */}
-            {/* Daily Engagement Activity Heatmap */}
             {heatmapData.length > 0 && (
               <div className="chart-wrap" style={{ marginBottom: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
@@ -1054,12 +996,10 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Session Engagement Log Table */}
             <EngagementMetrics filter={filter} kpiData={kpi} />
 
           </div>
         ) : null}
-
 
       {showSnapshotModal && (
         <div

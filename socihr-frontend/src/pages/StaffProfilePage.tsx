@@ -36,7 +36,7 @@ interface MonthPoint {
 function groupByMonth(sessions: CompanySessionPerf[]): MonthPoint[] {
   const map = new Map<string, MonthPoint>();
   for (const s of sessions) {
-    const key = s.date.slice(0, 7); // yyyy-MM
+    const key = s.date.slice(0, 7);
     const [y, m] = key.split("-").map(Number);
     const label = new Date(y, m - 1, 1).toLocaleString("en", { month: "short", year: "numeric" });
     const cur = map.get(key) ?? { key, label, likes: 0, comments: 0, shares: 0, completed: 0, total: 0, rate: 0 };
@@ -106,14 +106,12 @@ export default function StaffProfilePage() {
   const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  // Deep-link masuk: ?filter= terpakai ke penapis global sekali sahaja
   useEffect(() => {
     const f = searchParams.get("filter");
     if (f && DATE_FILTERS.some((d) => d.value === f)) setFilter(f);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Deep-link keluar: kongsi view + filter dalam URL (boleh copy-paste penemuan)
   useEffect(() => {
     setSearchParams({ view, filter }, { replace: true });
   }, [view, filter, setSearchParams]);

@@ -1,30 +1,19 @@
-
-# Secrets / local config
 socihr-backend/appsettings.Development.json
 socihr-backend/appsettings.Production.json
 build_log.txt
 socihr-backend/build_log.txt
 
-# Build artifacts
 socihr-backend/bin/
 socihr-backend/obj/
 socihr-backend.Tests/bin/
 socihr-backend.Tests/obj/
 
-# Playwright
 node_modules/
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-
-# Grasp (https://github.com/ashfordeOU/grasp) — generated analysis artifacts
-grasp-report.json
-grasp-backend-report.json
-grasp-results.sarif
-grasp-frontend-mcp.sarif
-grasp-pr-comment.md
-grasp-*.log
 backend-dev.log
 backend-dev.err.log
+*.log

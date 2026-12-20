@@ -1,3 +1,4 @@
+using socihr_backend.Contracts;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using socihr_backend.Controllers;
@@ -6,11 +7,6 @@ using socihr_backend.Models;
 
 namespace socihr_backend.Tests.Integration;
 
-/// <summary>
-/// Integration: login → tick engagement → DB persist → report angka tepat.
-/// Uses InMemory DB — TIDAK sentuh Postgres asli. TIDAK run tanpa izin jika DB reset needed.
-/// Mark Skip if no seed; human must approve before running against real DB.
-/// </summary>
 public class EngagementFlowTests : IDisposable
 {
     private readonly AppDbContext _db;
@@ -47,7 +43,6 @@ public class EngagementFlowTests : IDisposable
         var eng = await _db.Engagements.FirstAsync();
         var before = eng.IsLiked;
 
-        // Simulate PATCH /engagement/{id}/action like=true (controller logic)
         eng.IsLiked = true;
         var prevStatus = eng.Status;
         eng.Status = (eng.IsLiked && eng.IsCommented && eng.IsShared) ? "Completed" : "Missed";
@@ -57,7 +52,7 @@ public class EngagementFlowTests : IDisposable
 
         var reloaded = await _db.Engagements.FindAsync(eng.EngagementID);
         reloaded!.IsLiked.Should().Be(!before);
-        reloaded.Status.Should().Be("Missed"); // only 1/3 ticked => Missed
+        reloaded.Status.Should().Be("Missed");
     }
 
     [Fact]
@@ -68,7 +63,6 @@ public class EngagementFlowTests : IDisposable
         eng.Status = (eng.IsLiked && eng.IsCommented && eng.IsShared) ? "Completed" : "Missed";
         await _db.SaveChangesAsync();
         eng.Status.Should().Be("Completed");
-        // Report angka: 1 engagement *3 expected =3, completed=3
         var totalExpected = 3;
         var totalCompleted = (eng.IsLiked ? 1 : 0) + (eng.IsCommented ? 1 : 0) + (eng.IsShared ? 1 : 0);
         totalCompleted.Should().Be(3);
@@ -78,14 +72,11 @@ public class EngagementFlowTests : IDisposable
     [Fact]
     public async Task Report_Generation_Uses_TickHelper_Aggregation()
     {
-        // Simulate Dashboard KPI: completed = sum ticks
         var engs = await _db.Engagements.ToListAsync();
         var totalExpected = engs.Count * 3;
         var totalCompleted = engs.Sum(e => (e.IsLiked ? 1 : 0) + (e.IsCommented ? 1 : 0) + (e.IsShared ? 1 : 0));
         totalExpected.Should().Be(3);
-        // Initially 0 ticks
         totalCompleted.Should().Be(0);
-        // After tick all
         engs[0].IsLiked = engs[0].IsCommented = engs[0].IsShared = true;
         totalCompleted = engs.Sum(e => (e.IsLiked ? 1 : 0) + (e.IsCommented ? 1 : 0) + (e.IsShared ? 1 : 0));
         totalCompleted.Should().Be(3);

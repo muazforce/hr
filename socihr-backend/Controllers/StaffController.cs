@@ -11,29 +11,16 @@ namespace socihr_backend.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class StaffController : ControllerBase
+public class StaffController : AppControllerBase
 {
-    private readonly AppDbContext _db;
 
-    public StaffController(AppDbContext db) => _db = db;
-
-    // Helper: get the DepartmentID for DeptAdmin, null for SuperAdmin
-    private Guid? GetDeptIdRestriction()
-    {
-        if (User.IsInRole("DeptAdmin"))
-        {
-            var claim = User.FindFirst("DepartmentID")?.Value;
-            return claim != null ? Guid.Parse(claim) : null;
-        }
-        return null;
-    }
+    public StaffController(AppDbContext db) : base(db) { }
 
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] string? department, [FromQuery] string? status, [FromQuery] bool includeArchived = false)
     {
         var query = _db.Staff.AsQueryable();
         
-        // Filter archived by default
         if (!includeArchived)
             query = query.Where(s => !s.IsArchived);
         
@@ -42,7 +29,6 @@ public class StaffController : ControllerBase
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(s => s.Status == status);
 
-        // DeptAdmin: force filter to own department
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -130,7 +116,6 @@ public class StaffController : ControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        // DeptAdmin: can only see own department staff
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -148,8 +133,6 @@ public class StaffController : ControllerBase
         return Ok(staff);
     }
 
-    // GET /api/staff/{id}/performance?from&to — agregat engagement per session
-    // untuk satu staff (diguna halaman profil staff: carta + jadual per-session)
     [HttpGet("{id:guid}/performance")]
     public async Task<IActionResult> GetPerformance(Guid id, [FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -157,7 +140,6 @@ public class StaffController : ControllerBase
         if (staff == null)
             return NotFound(new { message = "Staff not found." });
 
-        // DeptAdmin: can only see own department staff
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -202,7 +184,6 @@ public class StaffController : ControllerBase
             .ToListAsync();
         var map = agg.ToDictionary(a => a.SessionID);
 
-        // Hanya session yang ada engagement staff ini (elak noise kosong)
         var result = sessions
             .Where(s => map.ContainsKey(s.SessionID))
             .Select(s =>
@@ -235,7 +216,6 @@ public class StaffController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] StaffRequest req)
     {
-        // DeptAdmin: force department to their own department
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -278,7 +258,6 @@ public class StaffController : ControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        // DeptAdmin: can only edit staff in their own department
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -290,7 +269,6 @@ public class StaffController : ControllerBase
                     .FirstOrDefaultAsync();
                 if (staff.Department != deptName)
                     return Forbid();
-                // Force department — DeptAdmin cannot move staff to another dept
                 req = req with { Department = deptName };
             }
         }
@@ -308,7 +286,6 @@ public class StaffController : ControllerBase
         return Ok(staff);
     }
 
-    // DELETE — SuperAdmin only
     [Authorize(Roles = "SuperAdmin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
@@ -356,7 +333,6 @@ public class StaffController : ControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        // DeptAdmin: can only toggle status of own department staff
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -376,7 +352,6 @@ public class StaffController : ControllerBase
         return Ok(staff);
     }
 
-    // GET /api/staff/engagement-stats
     [HttpGet("engagement-stats")]
     public async Task<IActionResult> GetEngagementStats([FromQuery] string? search, [FromQuery] string? department, [FromQuery] string? status, [FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -388,7 +363,6 @@ public class StaffController : ControllerBase
             staffQuery = staffQuery.Where(s => s.Status == status);
         staffQuery = staffQuery.Where(s => !s.IsArchived);
 
-        // DeptAdmin: force filter to own department
         if (User.IsInRole("DeptAdmin"))
         {
             var deptId = GetDeptIdRestriction();
@@ -474,10 +448,6 @@ public class StaffController : ControllerBase
 
         return Ok(stats);
     }
-
-    // ═══════════════════════════════════════════════════════════════
-    // ARCHIVE ENDPOINTS — SuperAdmin only
-    // ═══════════════════════════════════════════════════════════════
 
     [Authorize(Roles = "SuperAdmin")]
     [HttpPost("{id:guid}/archive")]
@@ -579,6 +549,3 @@ public class StaffController : ControllerBase
         });
     }
 }
-
-public record StaffRequest(string FullName, string? Department, string? Position, string StaffType = "Permanent");
-

@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = process.env.BASE_URL || 'http://localhost:5173';
 const API_URL = process.env.API_URL || 'http://localhost:5094/api';
 
-// ── Helpers ─────────────────────────────────────────────────────────
 async function login(page: any) {
   await page.goto(`${BASE_URL}/`);
   await expect(page).toHaveTitle(/SociHR/i);
@@ -14,8 +13,6 @@ async function login(page: any) {
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible({ timeout: 15000 });
 }
 
-// Frontend TickHelper mirror — must stay in sync with socihr-backend/Helpers/TickHelper.cs
-// and socihr-frontend/src/pages/MonitoringPage.tsx calculateTicks
 function calculateTicks(isLiked: boolean, isCommented: boolean, isShared: boolean) {
   const ticked = (isLiked ? 1 : 0) + (isCommented ? 1 : 0) + (isShared ? 1 : 0);
   return { ticked, missed: 3 - ticked, expected: 3 };
@@ -24,7 +21,6 @@ function calcStatus(isLiked: boolean, isCommented: boolean, isShared: boolean): 
   return isLiked && isCommented && isShared ? 'Completed' : 'Missed';
 }
 
-// Direct API helpers (authenticated)
 async function apiLogin(): Promise<string> {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: 'POST',
@@ -40,7 +36,6 @@ function apiHeaders(token: string) {
   return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 }
 
-// ── Unit-level regression guards (no server needed) ─────────────────
 test.describe('Engagement — TickHelper logic (unit)', () => {
   test('calculateTicks counts each checkbox as 1 tick', () => {
     expect(calculateTicks(false, false, false)).toEqual({ ticked: 0, missed: 3, expected: 3 });
@@ -58,15 +53,14 @@ test.describe('Engagement — TickHelper logic (unit)', () => {
   });
 
   test('Completed/Missed aggregates at scale', () => {
-    // Simulate DashboardController KPI: sum of ticks across engagements
     const engagements = [
-      { isLiked: true, isCommented: true, isShared: true },   // 3
-      { isLiked: true, isCommented: false, isShared: false }, // 1
-      { isLiked: false, isCommented: false, isShared: false },// 0
+      { isLiked: true, isCommented: true, isShared: true },
+      { isLiked: true, isCommented: false, isShared: false },
+      { isLiked: false, isCommented: false, isShared: false },
     ];
-    const totalExpected = engagements.length * 3; // 9
-    const totalCompleted = engagements.reduce((s, e) => s + calculateTicks(e.isLiked, e.isCommented, e.isShared).ticked, 0); // 4
-    const totalMissed = totalExpected - totalCompleted; // 5
+    const totalExpected = engagements.length * 3;
+    const totalCompleted = engagements.reduce((s, e) => s + calculateTicks(e.isLiked, e.isCommented, e.isShared).ticked, 0);
+    const totalMissed = totalExpected - totalCompleted;
     expect(totalExpected).toBe(9);
     expect(totalCompleted).toBe(4);
     expect(totalMissed).toBe(5);
@@ -74,7 +68,6 @@ test.describe('Engagement — TickHelper logic (unit)', () => {
   });
 
   test('bulk Completed ticks all 3, bulk Missed unticks all 3', () => {
-    // Mirrors EngagementController BulkUpdateStatus logic
     function applyBulk(status: string) {
       if (status === 'Completed') return { isLiked: true, isCommented: true, isShared: true };
       if (status === 'Missed') return { isLiked: false, isCommented: false, isShared: false };
@@ -87,9 +80,7 @@ test.describe('Engagement — TickHelper logic (unit)', () => {
   });
 });
 
-// ── API integration (requires backend live) ─────────────────────────
 test.describe('Engagement — API integration', () => {
-  // Skip entirely if backend not reachable
   test.beforeAll(async () => {
     try {
       const r = await fetch(`${API_URL}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Username: 'admin', Password: 'admin' }) });
@@ -101,7 +92,6 @@ test.describe('Engagement — API integration', () => {
 
   test('GET /engagement?sessionId returns engagements with tick fields', async () => {
     const token = await apiLogin();
-    // Get a session ID first
     const sessRes = await fetch(`${API_URL}/monitoringsession`, { headers: apiHeaders(token) });
     const sessions = await sessRes.json() as any[];
     if (!sessions.length) test.skip(true, 'No sessions — seed DB first');
@@ -109,7 +99,6 @@ test.describe('Engagement — API integration', () => {
     const engRes = await fetch(`${API_URL}/engagement?sessionId=${sid}`, { headers: apiHeaders(token) });
     expect(engRes.ok).toBeTruthy();
     const engs = await engRes.json() as any[];
-    // May be empty if no staff, but structure must have tick fields when present
     if (engs.length > 0) {
       const e = engs[0];
       expect(e).toHaveProperty('isLiked');
@@ -131,7 +120,6 @@ test.describe('Engagement — API integration', () => {
     const eng = engs[0];
     const original = { isLiked: eng.isLiked, isCommented: eng.isCommented, isShared: eng.isShared };
 
-    // Toggle like to opposite, verify response status logic
     const newVal = !original.isLiked;
     const patchRes = await fetch(`${API_URL}/engagement/${eng.engagementID}/action`, {
       method: 'PATCH',
@@ -144,14 +132,12 @@ test.describe('Engagement — API integration', () => {
     const expectedStatus = patched.isLiked && patched.isCommented && patched.isShared ? 'Completed' : 'Missed';
     expect(patched.status).toBe(expectedStatus);
 
-    // Revert
     await fetch(`${API_URL}/engagement/${eng.engagementID}/action`, {
       method: 'PATCH',
       headers: apiHeaders(token),
       body: JSON.stringify({ Action: 'like', Value: original.isLiked }),
     });
 
-    // Invalid action must be 400
     const badRes = await fetch(`${API_URL}/engagement/${eng.engagementID}/action`, {
       method: 'PATCH',
       headers: apiHeaders(token),
@@ -178,7 +164,6 @@ test.describe('Engagement — API integration', () => {
     expect(r.ok).toBeTruthy();
     const body = await r.json() as any;
     expect(body.reason.trim()).toBe(reason);
-    // Empty reason clears to null
     const clear = await fetch(`${API_URL}/engagement/${eng.engagementID}/reason`, {
       method: 'PATCH',
       headers: apiHeaders(token),
@@ -197,7 +182,6 @@ test.describe('Engagement — API integration', () => {
     if (engs.length < 2) test.skip(true, 'Need >=2 engagements');
     const ids = engs.slice(0, 2).map((e: any) => e.engagementID);
 
-    // Empty IDs => 400
     const empty = await fetch(`${API_URL}/engagement/bulk-update`, {
       method: 'POST',
       headers: apiHeaders(token),
@@ -205,7 +189,6 @@ test.describe('Engagement — API integration', () => {
     });
     expect(empty.status).toBe(400);
 
-    // Valid bulk
     const bulk = await fetch(`${API_URL}/engagement/bulk-update`, {
       method: 'POST',
       headers: apiHeaders(token),
@@ -217,7 +200,6 @@ test.describe('Engagement — API integration', () => {
   });
 });
 
-// ── E2E UI — Monitoring engagement matrix ───────────────────────────
 test.describe('Engagement — Monitoring E2E', () => {
   test.beforeEach(async ({ page }) => {
     await login(page);
@@ -228,32 +210,23 @@ test.describe('Engagement — Monitoring E2E', () => {
     await page.waitForURL(`${BASE_URL}/monitoring`);
     await expect(page.locator('h1.mon-hdr-title')).toContainText('Monitoring');
 
-    // Wait for sessions strip to populate
     const sessionItems = page.locator('.sesh-item');
     await expect(sessionItems.first()).toBeVisible({ timeout: 15000 });
     const count = await sessionItems.count();
     expect(count).toBeGreaterThan(0);
 
-    // Initially shows "Select a Session" placeholder
-    // Click first session -> engagement matrix should load
     await sessionItems.first().click();
-    // Header for matrix or loading indicator
     await expect(page.locator('text=Engagement Matrix')).toBeVisible({ timeout: 15000 });
 
-    // Engagement table or empty state appears
     const matrixOrEmpty = page.locator('.simple-engage-table, text=No staff found, text=Loading...');
     await expect(matrixOrEmpty.first()).toBeVisible({ timeout: 15000 });
 
-    // If engagements present, verify tick checkboxes exist
     const table = page.locator('.simple-engage-table');
     if (await table.isVisible()) {
       const checkboxes = page.locator('.simple-engage-table input[type="checkbox"]');
-      // At least one tick checkbox per staff row
       await expect(checkboxes.first()).toBeVisible({ timeout: 10000 });
-      // Filter bar present
       await expect(page.locator('input[placeholder="Search staff name..."]')).toBeVisible();
-      // Stat chips present
-      await expect(page.locator('.stat-chip')).toHaveCount(3); // total, completed, missed
+      await expect(page.locator('.stat-chip')).toHaveCount(3);
     }
   });
 
@@ -268,7 +241,6 @@ test.describe('Engagement — Monitoring E2E', () => {
     const table = page.locator('.simple-engage-table');
     if (!(await table.isVisible())) test.skip(true, 'No engagements in this session');
 
-    // Find first staff row's tick checkboxes — 3 per post*company
     const tickBoxes = page.locator('.simple-engage-table tbody tr').first().locator('input[type="checkbox"]');
     const n = await tickBoxes.count();
     if (n < 3) test.skip(true, 'Need at least 3 tick boxes per row');
@@ -276,31 +248,24 @@ test.describe('Engagement — Monitoring E2E', () => {
     const commentBox = tickBoxes.nth(1);
     const shareBox = tickBoxes.nth(2);
 
-    // Capture initial stat chips
     const completedChip = page.locator('.chip-g');
     const missedChip = page.locator('.chip-r');
     const beforeCompleted = await completedChip.textContent();
-    // Store initial tick states
     const initLike = await likeBox.isChecked();
     const initComment = await commentBox.isChecked();
     const initShare = await shareBox.isChecked();
 
-    // Helper: toggle all 3 to checked -> should become Completed (all 3 true)
-    // We force to true regardless of initial to test deterministic path
     for (const [box, want] of [[likeBox, true], [commentBox, true], [shareBox, true]] as const) {
       const checked = await (box as any).isChecked();
       if (checked !== want) await (box as any).click();
       await expect(box as any).toBeChecked({ timeout: 5000 });
     }
-    // After all 3 checked, completed chip should increment (optimistic)
-    await page.waitForTimeout(500); // allow optimistic update + debounce
+    await page.waitForTimeout(500);
 
-    // Now untick one -> status should revert to Missed
     await likeBox.click();
     await expect(likeBox).not.toBeChecked({ timeout: 5000 });
     await page.waitForTimeout(300);
 
-    // Revert to original state to avoid polluting other tests
     if ((await likeBox.isChecked()) !== initLike) await likeBox.click();
     if ((await commentBox.isChecked()) !== initComment) await commentBox.click();
     if ((await shareBox.isChecked()) !== initShare) await shareBox.click();
@@ -320,25 +285,21 @@ test.describe('Engagement — Monitoring E2E', () => {
     const totalRows = await rows.count();
     if (totalRows < 2) test.skip(true, 'Need >=2 rows to test filter');
 
-    // Filter by nonsense name -> should show "No staff match" or 0 rows
     const search = page.locator('input[placeholder="Search staff name..."]');
     await search.fill('ZZZ_NO_SUCH_STAFF_999');
-    await page.waitForTimeout(400); // debounce 300ms
+    await page.waitForTimeout(400);
     const emptyMsg = page.locator('text=No staff match the current filter');
     const visibleRowsAfterFilter = await rows.count();
-    // Either empty message or 0 rows
     if (await emptyMsg.isVisible()) {
       await expect(emptyMsg).toBeVisible();
     } else {
       expect(visibleRowsAfterFilter).toBe(0);
     }
 
-    // Clear filter -> rows return
     await page.click('text=✕ Clear');
     await expect(rows.first()).toBeVisible({ timeout: 5000 });
     expect(await rows.count()).toBe(totalRows);
 
-    // Department filter if available
     const deptSel = page.locator('.fi-sel').first();
     const deptOptions = deptSel.locator('option');
     const deptCount = await deptOptions.count();
@@ -347,7 +308,6 @@ test.describe('Engagement — Monitoring E2E', () => {
       if (deptVal) {
         await deptSel.selectOption(deptVal);
         await page.waitForTimeout(300);
-        // Should still have at least 0 rows, not crash
         expect(await page.locator('.simple-engage-table, text=No staff match').first().isVisible()).toBeTruthy();
         await deptSel.selectOption('');
       }
@@ -364,16 +324,12 @@ test.describe('Engagement — Monitoring E2E', () => {
     const table = page.locator('.simple-engage-table');
     if (!(await table.isVisible())) test.skip(true, 'No engagements');
 
-    // Find Reason button (icon or text) in first row — may be a button with title or icon
     const firstRow = page.locator('.simple-engage-table tbody tr').first();
-    // Reason trigger is often a button in last cell — try multiple selectors
     const reasonBtn = firstRow.locator('button').last();
     if (!(await reasonBtn.isVisible())) test.skip(true, 'No reason button');
     await reasonBtn.click();
 
-    // Modal should appear with textarea/input
     const modal = page.locator('text=Reason').first();
-    // Some implementations use textarea or input for reason
     const reasonInput = page.locator('textarea, input[placeholder*="Reason" i], input[type="text"]').last();
     await expect(reasonInput.first()).toBeVisible({ timeout: 5000 });
 
@@ -383,13 +339,10 @@ test.describe('Engagement — Monitoring E2E', () => {
     await saveBtn.click();
     await page.waitForTimeout(800);
 
-    // Modal should close; if reason persisted, reopen and verify
-    // For now just ensure no error toast and matrix still visible
     await expect(page.locator('text=Engagement Matrix')).toBeVisible();
   });
 
   test('11. Dashboard KPI reflects tick changes (regression for B5 cache)', async ({ page }) => {
-    // B5: tick PATCH should eventually reflect in KPI/leaderboard — guard against stale cache
     await page.click('text=Monitoring');
     await page.waitForURL(`${BASE_URL}/monitoring`);
     const sessionItems = page.locator('.sesh-item');
@@ -399,13 +352,11 @@ test.describe('Engagement — Monitoring E2E', () => {
     const table = page.locator('.simple-engage-table');
     if (!(await table.isVisible())) test.skip(true, 'No engagements');
 
-    // Capture KPI before
     await page.click('text=Dashboard');
     await page.waitForURL(`${BASE_URL}/dashboard`);
     await expect(page.locator('text=Loading dashboard data...')).not.toBeVisible({ timeout: 20000 });
     const kpiBefore = await page.locator('text=Overall Completion Rate').first().textContent().catch(() => null);
 
-    // Go back, tick one, then check KPI again
     await page.click('text=Monitoring');
     await page.waitForURL(`${BASE_URL}/monitoring`);
     await sessionItems.first().click();
@@ -414,12 +365,10 @@ test.describe('Engagement — Monitoring E2E', () => {
       const before = await tickBox.isChecked();
       await tickBox.click();
       await page.waitForTimeout(600);
-      await tickBox.click(); // revert
+      await tickBox.click();
       await page.waitForTimeout(300);
-      // Verify still functional
       expect(await tickBox.isChecked()).toBe(before);
     }
-    // KPI check is soft — just ensure dashboard still loads
     await page.click('text=Dashboard');
     await page.waitForURL(`${BASE_URL}/dashboard`);
     await expect(page.locator('text=Overall Completion Rate')).toBeVisible({ timeout: 15000 });

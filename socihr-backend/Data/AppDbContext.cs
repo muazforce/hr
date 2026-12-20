@@ -21,7 +21,6 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // ── Staff ── Quote column names to preserve PascalCase in PostgreSQL
         modelBuilder.Entity<Staff>(e =>
         {
             e.ToTable("Staff");
@@ -37,13 +36,11 @@ public class AppDbContext : DbContext
             e.Property(x => x.ArchivedBy).HasColumnName("ArchivedBy");
             e.Property(x => x.ArchivedAt).HasColumnName("ArchivedAt");
             
-            // Indexes for performance
             e.HasIndex(x => x.IsArchived);
             e.HasIndex(x => x.Department);
             e.HasIndex(x => x.StaffType);
         });
 
-        // ── Users ──
         modelBuilder.Entity<AppUser>(e =>
         {
             e.ToTable("Users");
@@ -64,7 +61,6 @@ public class AppDbContext : DbContext
              .IsRequired(false);
         });
 
-        // ── MonitoringSession ──
         modelBuilder.Entity<MonitoringSession>(e =>
         {
             e.ToTable("MonitoringSession");
@@ -77,14 +73,11 @@ public class AppDbContext : DbContext
             e.Property(x => x.ArchivedBy).HasColumnName("ArchivedBy");
             e.Property(x => x.ArchivedAt).HasColumnName("ArchivedAt");
             
-            // Indexes for performance
             e.HasIndex(x => x.SessionDate);
             e.HasIndex(x => x.IsArchived);
-            // Composite covering index for dashboard date-range + archive filter queries
             e.HasIndex(x => new { x.IsArchived, x.SessionDate });
         });
 
-        // ── Platform ──
         modelBuilder.Entity<Platform>(e =>
         {
             e.ToTable("Platform");
@@ -93,7 +86,6 @@ public class AppDbContext : DbContext
             e.Property(x => x.PlatformName).HasColumnName("PlatformName");
         });
 
-        // ── SessionPost ──
         modelBuilder.Entity<SessionPost>(e =>
         {
             e.ToTable("SessionPost");
@@ -108,7 +100,6 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyID).OnDelete(DeleteBehavior.SetNull);
         });
 
-        // ── Engagement ──
         modelBuilder.Entity<Engagement>(e =>
         {
             e.ToTable("Engagement");
@@ -124,17 +115,13 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Post).WithMany().HasForeignKey(x => x.PostID).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Staff).WithMany().HasForeignKey(x => x.StaffID).OnDelete(DeleteBehavior.Cascade);
             
-            // Indexes for performance
             e.HasIndex(x => x.SessionID);
             e.HasIndex(x => x.StaffID);
             e.HasIndex(x => x.PostID);
-            // Composite covering index for dashboard aggregation queries
             e.HasIndex(x => new { x.SessionID, x.IsLiked, x.IsCommented, x.IsShared });
-            // Unique constraint to prevent duplicate tick abuse (H-04)
             e.HasIndex(x => new { x.SessionID, x.PostID, x.StaffID }).IsUnique();
         });
 
-        // ── AuditTrail ──
         modelBuilder.Entity<AuditTrail>(e =>
         {
             e.ToTable("AuditTrail");            e.HasKey(x => x.AuditID);
@@ -146,7 +133,6 @@ public class AppDbContext : DbContext
             e.Property(x => x.UpdatedAt).HasColumnName("UpdatedAt");
         });
 
-        // ── SecurityAudit ──
         modelBuilder.Entity<SecurityAudit>(e =>
         {
             e.ToTable("SecurityAudit");
@@ -162,7 +148,6 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.Action);
         });
 
-        // ── DashboardSnapshot ──
         modelBuilder.Entity<DashboardSnapshot>(e =>
         {
             e.ToTable("DashboardSnapshot");
@@ -176,7 +161,6 @@ public class AppDbContext : DbContext
             e.Property(x => x.Notes).HasColumnName("Notes");
         });
 
-        // ── Company ──
         modelBuilder.Entity<Company>(e =>
         {
             e.ToTable("Company");
@@ -186,7 +170,6 @@ public class AppDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("CreatedAt");
         });
         
-        // ── Department ──
         modelBuilder.Entity<Department>(e =>
         {
             e.ToTable("Department");

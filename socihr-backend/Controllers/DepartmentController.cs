@@ -13,7 +13,6 @@ public class DepartmentController : ControllerBase
     private readonly AppDbContext _db;
     public DepartmentController(AppDbContext db) => _db = db;
 
-    // GET /api/department
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -29,7 +28,6 @@ public class DepartmentController : ControllerBase
         return Ok(departments);
     }
 
-    // POST /api/department
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateDepartmentRequest req)
     {
@@ -59,7 +57,6 @@ public class DepartmentController : ControllerBase
         });
     }
 
-    // DELETE /api/department/{id}
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
@@ -69,7 +66,6 @@ public class DepartmentController : ControllerBase
             if (department == null)
                 return NotFound(new { message = "Department not found." });
 
-            // Check if any staff still assigned to this department (case/whitespace-insensitive)
             var deptName = department.DepartmentName.Trim().ToLower();
             var inUse = await _db.Staff.AnyAsync(s =>
                 s.Department != null && s.Department.Trim().ToLower() == deptName);
@@ -87,5 +83,3 @@ public class DepartmentController : ControllerBase
         }
     }
 }
-
-public record CreateDepartmentRequest(string DepartmentName);

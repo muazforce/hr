@@ -1,3 +1,4 @@
+using socihr_backend.Contracts;
 using System.Reflection;
 using FluentAssertions;
 using Microsoft.AspNetCore.Authorization;
@@ -5,11 +6,6 @@ using socihr_backend.Controllers;
 
 namespace socihr_backend.Tests.Unit;
 
-/// <summary>
-/// RBAC guard: pastikan endpoint kritikal ada [Authorize] dan role check.
-/// JANGAN edit controller — test hanya assert via reflection.
-/// Regression untuk B1 (GET /api/auth/schema tanpa auth) + audit SEC-AUDIT-001.
-/// </summary>
 public class RbacTests
 {
     [Fact]
@@ -42,7 +38,6 @@ public class RbacTests
         var method = typeof(AuthController).GetMethod("GetSchema");
         if (method == null)
         {
-            // Endpoint dibuang = pass (paling selamat)
             Assert.True(true);
             return;
         }

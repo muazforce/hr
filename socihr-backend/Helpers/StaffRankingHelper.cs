@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using socihr_backend.Data;
 
@@ -28,7 +27,6 @@ public class StaffRankingHelper
             .AsNoTracking()
             .Where(e => !e.Staff!.IsArchived && !e.Session!.IsArchived);
 
-        // DeptAdmin: filter to own department only
         if (deptName != null)
             query = query.Where(e => e.Staff!.Department == deptName);
 
@@ -43,7 +41,6 @@ public class StaffRankingHelper
             query = query.Where(e => e.Session!.SessionDate <= toDate);
         }
 
-        // Aggregate entirely on the server — no client-side materialisation
         var aggregated = await query
             .GroupBy(e => new { e.StaffID, e.Staff!.FullName, e.Staff.Department })
             .Select(g => new StaffRankingDto(
@@ -56,11 +53,9 @@ public class StaffRankingHelper
             ))
             .ToListAsync();
 
-        // Round completion rates to integers
         for (int i = 0; i < aggregated.Count; i++)
             aggregated[i] = aggregated[i] with { CompletionRate = Math.Round(aggregated[i].CompletionRate) };
 
-        // Apply ordering + limit in memory on the small result set
         var ranked = order == "bottom"
             ? aggregated.OrderBy(d => d.CompletionRate).ThenBy(d => d.Completed).ThenBy(d => d.Total).ThenBy(d => d.FullName)
             : aggregated.OrderByDescending(d => d.CompletionRate).ThenByDescending(d => d.Completed).ThenByDescending(d => d.Total).ThenBy(d => d.FullName);
@@ -68,7 +63,6 @@ public class StaffRankingHelper
         return limit.HasValue ? ranked.Take(limit.Value).ToList() : ranked.ToList();
     }
 
-    // Multi-department variant: accepts a list of department names (null = all)
     public static async Task<List<StaffRankingDto>> GetRankingMultiDept(
         AppDbContext db,
         string order,

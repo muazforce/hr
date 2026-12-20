@@ -7,7 +7,6 @@ export default function LoginPage() {
   const [error,    setError]    = useState("");
   const [loading,  setLoading]  = useState(false);
   const [showPass, setShowPass] = useState(false);
-  // Langkah 2FA: "password" → (server minta) → "code"
   const [step, setStep]             = useState<"password" | "code">("password");
   const [pendingToken, setPending]  = useState("");
   const [code, setCode]             = useState("");
@@ -35,7 +34,6 @@ export default function LoginPage() {
     localStorage.setItem("departmentId",   d.departmentId   ?? "");
     localStorage.setItem("departmentName", d.departmentName ?? "");
 
-    // Dispatch global event for the sliding black overlay
     window.dispatchEvent(new CustomEvent("trigger-login-transition"));
   }
 
@@ -47,7 +45,6 @@ export default function LoginPage() {
     try {
       const d = await login(username, password);
       if (d.requires2FA && d.pendingToken) {
-        // Kata laluan betul — terus ke langkah kod TOTP
         setPending(d.pendingToken);
         setCode("");
         setStep("code");
@@ -80,9 +77,7 @@ export default function LoginPage() {
     <>
       <div className="login-container">
 
-      {/* ── Left — Branding panel ── */}
       <div className="login-left-panel">
-        {/* Custom animations for waves, slogan and aurora orbs */}
         <style dangerouslySetInnerHTML={{ __html: `
           @keyframes waveFlow1 {
             from { stroke-dashoffset: 360; }
@@ -135,7 +130,6 @@ export default function LoginPage() {
             left: -60px;
             animation: floatOrb2 20s ease-in-out infinite;
           }
-          /* Replacements for framer-motion animations */
           @keyframes lpFadeSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
           @keyframes lpFadeSlideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
           @keyframes lpSpin { to { transform: rotate(360deg); } }
@@ -155,7 +149,6 @@ export default function LoginPage() {
           .lp-particle-4 { animation: lpFloatP4 16s ease-in-out infinite; }
         ` }} />
 
-        {/* Soft Aurora Glow Orbs */}
         <div className="aurora-orb aurora-orb-1" />
         <div className="aurora-orb aurora-orb-2" />
 
@@ -166,7 +159,6 @@ export default function LoginPage() {
           zIndex: 1,
         }} />
 
-        {/* Floating Particles (CSS animations instead of framer-motion) */}
         {[
           { top: "25%", left: "20%", w: 6, h: 6, cls: "lp-particle-1", bg: "rgba(99, 102, 241, 0.25)", shadow: "0 0 16px rgba(99, 102, 241, 0.65)" },
           { top: "65%", left: "75%", w: 9, h: 9, cls: "lp-particle-2", bg: "rgba(16, 185, 129, 0.22)", shadow: "0 0 16px rgba(16, 185, 129, 0.55)" },
@@ -181,7 +173,6 @@ export default function LoginPage() {
           }} />
         ))}
 
-        {/* Floating Branded Social & System Icons (CSS-animated bob) */}
         {[
           {
             name: "Instagram",
@@ -280,7 +271,6 @@ export default function LoginPage() {
           </div>
         ))}
 
-        {/* Live Engagement Graph Background */}
         <div style={{
           position: "absolute",
           bottom: 0,
@@ -305,7 +295,6 @@ export default function LoginPage() {
             <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(15, 23, 42, 0.03)" strokeWidth="1" />
             <line x1="0" y1="200" x2="800" y2="200" stroke="rgba(15, 23, 42, 0.03)" strokeWidth="1" />
             <line x1="0" y1="300" x2="800" y2="300" stroke="rgba(15, 23, 42, 0.03)" strokeWidth="1" />
-            {/* Wave 1 Background Area (static) */}
             <path
               d="M0,280 C150,320 250,180 400,240 C550,300 650,150 800,210 L800,400 L0,400 Z"
               fill="url(#grad1)"
@@ -313,7 +302,6 @@ export default function LoginPage() {
               strokeWidth="1"
             />
 
-            {/* Wave 1 Line (flowing pulse) */}
             <path
               d="M0,280 C150,320 250,180 400,240 C550,300 650,150 800,210"
               fill="none"
@@ -324,7 +312,6 @@ export default function LoginPage() {
               style={{ filter: "drop-shadow(0 0 4px rgba(99, 102, 241, 0.3))" }}
             />
 
-            {/* Wave 2 Background Area (static) */}
             <path
               d="M0,200 C200,120 300,280 500,220 C700,160 750,220 800,180 L800,400 L0,400 Z"
               fill="url(#grad2)"
@@ -332,7 +319,6 @@ export default function LoginPage() {
               strokeWidth="1"
             />
 
-            {/* Wave 2 Line (flowing pulse) */}
             <path
               d="M0,200 C200,120 300,280 500,220 C700,160 750,220 800,180"
               fill="none"
@@ -345,7 +331,6 @@ export default function LoginPage() {
           </svg>
         </div>
 
-        {/* Top brand header */}
         <div style={{ position: "relative", zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <img
@@ -360,7 +345,6 @@ export default function LoginPage() {
             />
             <span style={{ fontSize: 16, fontWeight: 800, color: "#1e293b", letterSpacing: "-0.02em" }}>SociHR</span>
           </div>
-          {/* Creator Badge */}
           <div style={{
             display: "flex",
             alignItems: "center",
@@ -384,7 +368,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Main Content Area */}
         <div style={{
           display: "flex",
           flexDirection: "column",
@@ -404,7 +387,6 @@ export default function LoginPage() {
               Monitor employee engagement across social platforms with real-time insights, activity records, and centralized reporting.
             </p>
 
-            {/* Live Ticker Status Feed */}
             <div style={{
               display: "flex",
               alignItems: "center",
@@ -510,14 +492,12 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Footer Area */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 2 }}>
           <span style={{ fontSize: 11, color: "#475569" }}>Real-time updates active</span>
           <span style={{ fontSize: 11, color: "#475569" }}>© 2026 SociHR</span>
         </div>
       </div>
 
-      {/* ── Right — Login form ── */}
       <main style={{
         display: "flex", flexDirection: "column",
         justifyContent: "center", alignItems: "center",
@@ -642,7 +622,6 @@ export default function LoginPage() {
           </form>
           )}
 
-          {/* Trust Indicators */}
           <div style={{
             marginTop: 40,
             paddingTop: 20,
@@ -655,17 +634,14 @@ export default function LoginPage() {
           }}>
             <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-2)", letterSpacing: "0.08em", textTransform: "uppercase" }}>Enterprise Security Standards</span>
             <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-              {/* SOC 2 badge */}
               <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--green)" }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 SOC 2 Compliance
               </div>
-              {/* ISO 27001 badge */}
               <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--accent)" }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 ISO 27001
               </div>
-              {/* SSL Encryption badge */}
               <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--amber)" }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 AES-256 SSL

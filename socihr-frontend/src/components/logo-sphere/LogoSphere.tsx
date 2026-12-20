@@ -6,7 +6,6 @@ import "./logo-sphere.css";
 
 interface Props { logos: SphereLogo[]; settings: SphereSettings; resetKey?: number }
 
-// Subdivide each image and project every vertex onto the sphere, keeping the UVs intact.
 export function curvedLogoGeometry(size: number, radius: number) {
   const geometry = new THREE.PlaneGeometry(size, size, 14, 14);
   const positions = geometry.getAttribute("position");

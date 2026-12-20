@@ -15,15 +15,10 @@ interface Particle {
 }
 
 interface ConfettiProps {
-  /** Trigger confetti when true */
   trigger?: boolean;
-  /** Duration of particle lifecycle in ms */
   duration?: number;
-  /** Palette of particle colors */
   colors?: string[];
-  /** Number of particles per burst */
   particleCount?: number;
-  /** Callback when animation completes */
   onComplete?: () => void;
 }
 
@@ -46,7 +41,6 @@ export default function Confetti({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // Match devicePixelRatio for crisp rendering
     const dpr = window.devicePixelRatio || 1;
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -93,8 +87,8 @@ export default function Confetti({
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.28; // gravity
-        p.vx *= 0.985; // air resistance
+        p.vy += 0.28;
+        p.vx *= 0.985;
         p.rotation += p.rotationSpeed;
         p.wobble += p.wobbleSpeed;
         p.alpha = Math.max(0, 1 - progress);

@@ -12,10 +12,6 @@ import { useAuth } from "../contexts/AuthContext";
 import { queryClient } from "../lib/queryClient";
 import { queryKeys } from "../lib/queryKeys";
 
-// ==========================================
-// Lucide SVG Icons
-// ==========================================
-
 function UsersIcon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -367,7 +363,6 @@ export default function StaffPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Page Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -413,7 +408,6 @@ export default function StaffPage() {
           </div>
         </div>
 
-        {/* Minimalist Metric Strip */}
         <div
           style={{
             display: "grid",
@@ -535,7 +529,6 @@ export default function StaffPage() {
           </div>
         </div>
 
-        {/* Search & Filter Bar */}
         <div
           style={{
             display: "flex",
@@ -683,7 +676,6 @@ export default function StaffPage() {
           </select>
         </div>
 
-        {/* Staff Table */}
         <div
           style={{
             background: "var(--white)",
@@ -896,7 +888,6 @@ export default function StaffPage() {
                 </table>
               </div>
 
-              {/* Modern Pagination Footer */}
               <div
                 style={{
                   padding: "14px 24px",

@@ -9,7 +9,6 @@ public class SessionPost
 
     public Guid? CompanyID { get; set; }
 
-    // Navigation
     public MonitoringSession? Session { get; set; }
     public Platform? Platform { get; set; }
     public Company? Company { get; set; }

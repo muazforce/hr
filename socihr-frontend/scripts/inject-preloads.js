@@ -10,7 +10,6 @@ const files = readdirSync(distAssets)
 const htmlPath = resolve(distRoot, 'index.html')
 let html = readFileSync(htmlPath, 'utf-8')
 
-// 1. Inline CSS — replace <link rel="stylesheet"> with inline <style>
 html = html.replace(
   /<link rel="stylesheet" crossorigin href="\/assets\/([^"]+\.css)">/,
   (match, cssFile) => {
@@ -22,7 +21,6 @@ html = html.replace(
   }
 )
 
-// 2. Modulepreload for critical post-login chunks
 for (const file of files) {
   const match = ['Layout', 'DashboardPage'].find(t => file.startsWith(t) && file.endsWith('.js'))
   if (match) {

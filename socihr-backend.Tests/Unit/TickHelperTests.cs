@@ -1,12 +1,9 @@
+using socihr_backend.Contracts;
 using FluentAssertions;
 using socihr_backend.Helpers;
 
 namespace socihr_backend.Tests.Unit;
 
-/// <summary>
-/// Unit tests for TickHelper — kritikal: setiap checkbox = 1 tick, 3 expected per engagement.
-/// Regression guard untuk B3/B5: formula must stay 3.
-/// </summary>
 public class TickHelperTests
 {
     [Theory]
@@ -32,7 +29,6 @@ public class TickHelperTests
     [Fact]
     public void Status_Completed_OnlyWhenAllThree()
     {
-        // EngagementController sets: (IsLiked && IsCommented && IsShared) ? Completed : Missed
         string Status(bool l, bool c, bool s) => (l && c && s) ? "Completed" : "Missed";
         Status(false, false, false).Should().Be("Missed");
         Status(true, false, false).Should().Be("Missed");
@@ -45,9 +41,9 @@ public class TickHelperTests
     {
         var engs = new[]
         {
-            new { Liked = true, Commented = true, Shared = true },  // 3
-            new { Liked = true, Commented = false, Shared = false }, // 1
-            new { Liked = false, Commented = false, Shared = false },// 0
+            new { Liked = true, Commented = true, Shared = true },
+            new { Liked = true, Commented = false, Shared = false },
+            new { Liked = false, Commented = false, Shared = false },
         };
         var totalExpected = engs.Length * 3;
         var totalCompleted = engs.Sum(e => TickHelper.Ticked("", e.Liked, e.Commented, e.Shared));

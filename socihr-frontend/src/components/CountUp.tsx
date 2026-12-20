@@ -1,30 +1,15 @@
-/**
- * CountUp — Animated number counter triggered by IntersectionObserver.
- * Uses requestAnimationFrame for smooth counting. No dependencies beyond React.
- * Respects prefers-reduced-motion.
- */
 import { useRef, useEffect, useState, type CSSProperties } from "react";
 
 interface CountUpProps {
-  /** Target number to count up to */
   to: number;
-  /** Starting number */
   from?: number;
-  /** Duration of count animation in ms */
   duration?: number;
-  /** Delay before starting (ms) — useful for staggering multiple CountUps */
   delay?: number;
-  /** Decimal places */
   decimals?: number;
-  /** Prefix e.g. "$", "+" */
   prefix?: string;
-  /** Suffix e.g. "%", "K", "+" */
   suffix?: string;
-  /** Separator for thousands e.g. "," */
   separator?: string;
-  /** IntersectionObserver threshold */
   threshold?: number;
-  /** Only animate once */
   once?: boolean;
   style?: CSSProperties;
   className?: string;
@@ -60,7 +45,6 @@ export default function CountUp({
   const [value, setValue] = useState(from);
   const [triggered, setTriggered] = useState(false);
 
-  // Respect prefers-reduced-motion
   const prefersReduced =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;

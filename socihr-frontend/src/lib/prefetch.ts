@@ -19,10 +19,6 @@ import {
   getArchivedSessions,
 } from "../services/api";
 
-/**
- * Prefetches data for a given path when a user hovers over navigation links.
- * This makes page transitions feel instantaneous without showing loaders.
- */
 export function prefetchRoute(path: string) {
   switch (path) {
     case "/dashboard": {

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import Layout from "../components/Layout";
 import { getUsers, createUser, updateUser, deleteUser, getDepartments, type AppUser, type Department } from "../services/api";
 
-// ─── Mini Toast ──────────────────────────────────────────────
 function Toast({ msg, ok }: { msg: string; ok: boolean }) {
   return (
     <div style={{
@@ -20,7 +19,6 @@ function Toast({ msg, ok }: { msg: string; ok: boolean }) {
   );
 }
 
-// ─── Modal ───────────────────────────────────────────────────
 interface ModalState {
   mode: "create" | "edit";
   user?: AppUser;
@@ -34,7 +32,6 @@ export default function UsersPage() {
   const [modal,   setModal]   = useState<ModalState | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<AppUser | null>(null);
 
-  // Form state
   const [fUsername, setFUsername] = useState("");
   const [fPassword, setFPassword] = useState("");
   const [fRole,     setFRole]     = useState("DeptAdmin");
@@ -135,7 +132,6 @@ export default function UsersPage() {
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
         {toast && <Toast msg={toast.msg} ok={toast.ok} />}
 
-        {/* ── Header ── */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 16 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em", margin: 0 }}>
@@ -151,7 +147,6 @@ export default function UsersPage() {
           </button>
         </div>
 
-        {/* ── Table ── */}
         <div style={{ background: "var(--white)", borderRadius: "var(--r-md)", border: "1px solid var(--line)", overflow: "hidden" }}>
           {loading ? (
             <div style={{ padding: 48, textAlign: "center", color: "var(--text-4)", fontSize: 13 }}>Loading users…</div>
@@ -213,7 +208,6 @@ export default function UsersPage() {
           )}
         </div>
 
-      {/* ── Create / Edit Modal ── */}
       {modal && (
         <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(17,17,24,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
           onClick={e => { if (e.target === e.currentTarget) setModal(null); }}>
@@ -256,7 +250,7 @@ export default function UsersPage() {
                   value={fRole}
                   onChange={e => setFRole(e.target.value)}
                   style={{ fontSize: 13 }}
-                  disabled={modal.mode === "edit"} // role change not supported after creation
+                  disabled={modal.mode === "edit"}
                 >
                   <option value="DeptAdmin">Dept Admin</option>
                   <option value="SuperAdmin">Super Admin</option>
@@ -293,7 +287,6 @@ export default function UsersPage() {
         </div>
       )}
 
-      {/* ── Delete Confirmation ── */}
       {deleteConfirm && (
         <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(17,17,24,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div style={{ background: "var(--white)", borderRadius: 16, padding: 28, width: "100%", maxWidth: 380, boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}>

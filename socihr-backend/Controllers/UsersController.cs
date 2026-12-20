@@ -14,7 +14,6 @@ public class UsersController : ControllerBase
     private readonly AppDbContext _db;
     public UsersController(AppDbContext db) => _db = db;
 
-    // GET /api/users — list all users (excluding the SuperAdmin's own password hash)
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -35,15 +34,12 @@ public class UsersController : ControllerBase
         return Ok(users);
     }
 
-    // POST /api/users — create a new DeptAdmin user
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserRequest req)
     {
         if (string.IsNullOrWhiteSpace(req.Username) || string.IsNullOrWhiteSpace(req.Password))
             return BadRequest(new { message = "Username and password are required." });
 
-        // Selaras dengan LoginRequestValidator (login tolak username < 3 / password < 4
-        // dengan 400) — sekat awal di sini supaya user yang dicipta semestinya boleh login.
         if (req.Username.Trim().Length < 3)
             return BadRequest(new { message = "Username must be at least 3 characters." });
 
@@ -54,7 +50,6 @@ public class UsersController : ControllerBase
         if (exists)
             return Conflict(new { message = "Username already taken." });
 
-        // Validate department for DeptAdmin
         if (req.Role == "DeptAdmin")
         {
             if (!req.DepartmentID.HasValue)
@@ -84,7 +79,6 @@ public class UsersController : ControllerBase
             "user.created", $"{user.Username} ({user.Role})");
         await _db.SaveChangesAsync();
 
-        // Return with department name
         var dept = user.DepartmentID.HasValue
             ? await _db.Departments.FindAsync(user.DepartmentID)
             : null;
@@ -99,19 +93,16 @@ public class UsersController : ControllerBase
         });
     }
 
-    // PUT /api/users/{id} — update username / reset password / change department
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUserRequest req)
     {
         var user = await _db.Users.Include(u => u.Department).FirstOrDefaultAsync(u => u.UserID == id);
         if (user == null) return NotFound(new { message = "User not found." });
 
-        // Prevent editing own account via this endpoint
         var selfId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (selfId == id.ToString())
             return BadRequest(new { message = "Cannot edit your own account here. Use the profile settings." });
 
-        // Check username uniqueness if changed
         if (!string.IsNullOrWhiteSpace(req.Username) && req.Username != user.Username)
         {
             var taken = await _db.Users.AnyAsync(u => u.Username == req.Username && u.UserID != id);
@@ -119,7 +110,6 @@ public class UsersController : ControllerBase
             user.Username = req.Username.Trim();
         }
 
-        // Reset password if provided (selaras dengan LoginRequestValidator: min 4 aksara)
         var passwordReset = false;
         if (!string.IsNullOrWhiteSpace(req.Password))
         {
@@ -129,7 +119,6 @@ public class UsersController : ControllerBase
             passwordReset = true;
         }
 
-        // Update department (only relevant for DeptAdmin)
         if (user.Role == "DeptAdmin" && req.DepartmentID.HasValue)
         {
             var deptExists = await _db.Departments.AnyAsync(d => d.DepartmentID == req.DepartmentID);
@@ -164,14 +153,12 @@ public class UsersController : ControllerBase
         });
     }
 
-    // DELETE /api/users/{id}
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var user = await _db.Users.FindAsync(id);
         if (user == null) return NotFound(new { message = "User not found." });
 
-        // Prevent self-deletion
         var selfId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (selfId == id.ToString())
             return BadRequest(new { message = "Cannot delete your own account." });
@@ -187,6 +174,3 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 }
-
-public record CreateUserRequest(string Username, string Password, string Role, Guid? DepartmentID);
-public record UpdateUserRequest(string? Username, string? Password, Guid? DepartmentID);

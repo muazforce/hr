@@ -105,7 +105,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div
             style={{
               padding: "16px 20px",
@@ -153,7 +152,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
             </button>
           </div>
 
-          {/* Selectors Bar */}
           <div
             style={{
               padding: "14px 20px",
@@ -234,7 +232,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
             </div>
           </div>
 
-          {/* Body Content */}
           <div style={{ padding: "18px 20px", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
             {error && (
               <div
@@ -258,9 +255,7 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
               </div>
             ) : a && b ? (
               <>
-                {/* KPI Comparison Cards */}
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-                  {/* Completion Rate Card */}
                   <div
                     style={{
                       padding: 14,
@@ -295,7 +290,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
                     </div>
                   </div>
 
-                  {/* Completed Ticks */}
                   <div
                     style={{
                       padding: 14,
@@ -330,7 +324,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
                     </div>
                   </div>
 
-                  {/* Likes / Comments / Shares */}
                   <div
                     style={{
                       padding: 14,
@@ -359,7 +352,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
                   </div>
                 </div>
 
-                {/* Department Comparison Table */}
                 <div
                   style={{
                     background: "var(--white)",
@@ -416,7 +408,6 @@ export default function SessionComparisonModal({ isOpen, onClose }: SessionCompa
             ) : null}
           </div>
 
-          {/* Footer */}
           <div
             style={{
               padding: "12px 20px",

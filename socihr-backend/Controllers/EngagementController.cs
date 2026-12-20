@@ -14,7 +14,6 @@ public class EngagementController : ControllerBase
     private readonly AppDbContext _db;
     public EngagementController(AppDbContext db) => _db = db;
 
-    // GET /api/engagement?sessionId=xxx  — get all engagements for a session
     [HttpGet]
     public async Task<IActionResult> GetBySession([FromQuery] Guid sessionId)
     {
@@ -64,7 +63,6 @@ public class EngagementController : ControllerBase
         }
     }
 
-    // PATCH /api/engagement/{id}/status  — update tick status
     [HttpPatch("{id:guid}/status")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest req)
     {
@@ -74,7 +72,6 @@ public class EngagementController : ControllerBase
         var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         var userId = userIdClaim != null ? Guid.Parse(userIdClaim) : Guid.Empty;
 
-        // Record audit trail
         var audit = new AuditTrail
         {
             AuditID = Guid.NewGuid(),
@@ -94,7 +91,6 @@ public class EngagementController : ControllerBase
         return Ok(new { engagement.EngagementID, engagement.Status });
     }
 
-    // PATCH /api/engagement/{id}/action  — tick a sub-action (like/comment/share)
     [HttpPatch("{id:guid}/action")]
     public async Task<IActionResult> UpdateAction(Guid id, [FromBody] UpdateActionRequest req)
     {
@@ -153,7 +149,6 @@ public class EngagementController : ControllerBase
         }
     }
 
-    // PATCH /api/engagement/{id}/reason  — update reason field
     [HttpPatch("{id:guid}/reason")]
     public async Task<IActionResult> UpdateReason(Guid id, [FromBody] UpdateReasonRequest req)
     {
@@ -173,7 +168,6 @@ public class EngagementController : ControllerBase
         return Ok(new { engagement.EngagementID, engagement.Reason });
     }
 
-    // POST /api/engagement/bulk-update  — bulk update engagement status
     [HttpPost("bulk-update")]
     public async Task<IActionResult> BulkUpdateStatus([FromBody] BulkUpdateRequest req)
     {
@@ -206,7 +200,6 @@ public class EngagementController : ControllerBase
                 UpdatedAt = now
             });
 
-            // When bulk marking Completed, tick all 3 actions
             if (req.Status == "Completed")
             {
                 engagement.IsLiked = true;
@@ -235,8 +228,3 @@ public class EngagementController : ControllerBase
         });
     }
 }
-
-public record UpdateStatusRequest(string Status);
-public record UpdateActionRequest(string Action, bool Value);
-public record UpdateReasonRequest(string? Reason);
-public record BulkUpdateRequest(List<Guid> EngagementIDs, string Status);

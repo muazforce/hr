@@ -5,8 +5,6 @@ import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { prefetchRoute } from "../lib/prefetch";
 
-// All nav items — each can declare which roles can see it
-// If `roles` is undefined, all roles can see it
 const NAV: { label: string; path: string; icon: ReactNode; roles?: string[] }[] = [
   {
     label: "Dashboard", path: "/dashboard",
@@ -66,7 +64,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { isSuperAdmin, isDeptAdmin, user } = useAuth();
-  const { theme, toggleTheme, spilling } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const username = user?.username || localStorage.getItem("username") || "HR";
   const role     = user?.role || localStorage.getItem("role") || "";
   const deptName = user?.departmentName || localStorage.getItem("departmentName") || "";
@@ -80,15 +78,13 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
-  // Filter nav by role using reliable helper functions
   const visibleNav = NAV.filter(item => {
-    if (!item.roles) return true; // visible to all roles
+    if (!item.roles) return true;
     if (item.roles.includes("SuperAdmin") && isSuperAdmin()) return true;
     if (item.roles.includes("DeptAdmin") && isDeptAdmin()) return true;
     return item.roles.includes(role);
   });
 
-  // Role badge display
   const roleBadge = isSuperAdmin() ? "Super Admin" : isDeptAdmin() ? "Dept Admin" : role;
 
   return (
@@ -107,7 +103,6 @@ export default function Layout({ children }: { children: ReactNode }) {
           transform: isMobile ? (mobileOpen ? "translateX(0)" : "translateX(-100%)") : "none",
           transition: isMobile ? "transform 0.2s ease" : "none",
         }}>
-          {/* Logo & Header */}
           <div style={{ padding: "18px 16px 14px", borderBottom: "1px solid var(--line)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <img
@@ -127,7 +122,6 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          {/* DeptAdmin dept banner */}
           {!isSuperAdmin() && deptName && (
             <div style={{
               margin: "8px 10px 0",
@@ -147,7 +141,6 @@ export default function Layout({ children }: { children: ReactNode }) {
             </div>
           )}
 
-          {/* Navigation Links */}
           <nav style={{ flex: 1, minHeight: 0, padding: "12px 8px", overflowY: "auto" }}>
             <div style={{ padding: "0 8px 6px", fontSize: "0.68rem", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-4)" }}>
               Menu
@@ -176,12 +169,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          {/* Bottom Controls */}
           <div style={{ padding: "10px 8px", borderTop: "1px solid var(--line)", flexShrink: 0 }}>
-            {/* Theme Toggle */}
             <button
               onClick={(event) => toggleTheme(event.currentTarget)}
-              disabled={spilling}
               className="btn btn-ghost"
               style={{
                 width: "100%",
@@ -230,7 +220,6 @@ export default function Layout({ children }: { children: ReactNode }) {
               </span>
             </button>
 
-            {/* Profile Bar */}
             <div style={{
               display: "flex", alignItems: "center", gap: 8,
               padding: "6px 8px", borderRadius: 6,

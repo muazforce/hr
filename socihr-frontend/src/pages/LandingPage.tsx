@@ -11,7 +11,6 @@ import {
 import LandingLogoSphere from "../components/logo-sphere/LandingLogoSphere";
 import HeroOrbit from "../components/HeroOrbit";
 
-// ─── Motion ──────────────────────────────────────────────────────────────────
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 function fadeUp(delay = 0) {
@@ -23,9 +22,6 @@ function fadeUp(delay = 0) {
   };
 }
 
-
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
 const PLATFORMS = [
   { name: "Instagram", metric: "4,820+ Posts Tracked", sub: "Reels & Feed", color: "#E1306C" },
   { name: "TikTok", metric: "9,140+ Posts Tracked", sub: "Short-form Video", color: "#000000" },
@@ -46,7 +42,6 @@ export default function LandingPage() {
           minHeight: "100vh",
         }}
       >
-        {/* ── Fixed Floating Pill Navbar (Follows on scroll) ─────────────── */}
         <div
           style={{
             position: "fixed",
@@ -77,7 +72,6 @@ export default function LandingPage() {
               boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
             }}
           >
-            {/* Brand (Clean logo with NO blue box background) */}
             <a
               href="#top"
               style={{
@@ -99,7 +93,6 @@ export default function LandingPage() {
               </span>
             </a>
 
-            {/* Links — disembunyikan di fon/tablet melalui .landing-nav-links */}
             <div className="landing-nav-links" style={{ display: "flex", alignItems: "center" }}>
               {[
                 { label: "Capabilities", href: "#capabilities" },
@@ -135,7 +128,6 @@ export default function LandingPage() {
               ))}
             </div>
 
-            {/* CTA button */}
             <button
               id="nav-signin"
               className="landing-nav-cta"
@@ -172,7 +164,6 @@ export default function LandingPage() {
           </nav>
         </div>
 
-        {/* ── Hero Section (Traceo 2-col layout) ──────────────────────────── */}
         <section
           id="top"
           style={{
@@ -196,14 +187,12 @@ export default function LandingPage() {
             }}
             className="hero-grid"
           >
-            {/* Left: Text & CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE }}
               style={{ position: "relative", zIndex: 2 }}
             >
-              {/* Subtle ambient blur behind headline */}
               <div
                 aria-hidden="true"
                 style={{
@@ -273,7 +262,6 @@ export default function LandingPage() {
                 SociHR automatically tracks and audits employee social engagement across Instagram, TikTok, and Facebook for enterprise people teams.
               </p>
 
-              {/* Action Buttons */}
               <div className="landing-hero-ctas" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
                 <button
                   id="hero-get-started"
@@ -341,7 +329,6 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Right: Interactive Wireframe Dotted Globe */}
             <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -358,7 +345,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── Active Social Ingestion Bar (Animated & Interactive) ────────── */}
         <section
           className="landing-section"
           style={{
@@ -461,7 +447,6 @@ export default function LandingPage() {
 
         <CapabilitiesShowcase />
 
-        {/* ── Introduction (Product Overview Video) ─────────────────────── */}
         <section
           id="introduction"
           className="landing-section"
@@ -535,7 +520,6 @@ export default function LandingPage() {
 
         <LandingClosing />
 
-        {/* ── Responsive Overrides ────────────────────────────────────────── */}
         <style>{`
           #top, #introduction, #technology {
             scroll-margin-top: 100px;

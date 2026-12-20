@@ -1,12 +1,9 @@
+using socihr_backend.Contracts;
 using FluentAssertions;
 using socihr_backend.Controllers;
 
 namespace socihr_backend.Tests.Unit;
 
-/// <summary>
-/// Validasi input tick engagement tanpa sentuh DB.
-/// Cover BulkUpdate guard, invalid action, empty IDs — regression B2/B4.
-/// </summary>
 public class EngagementValidationTests
 {
     [Theory]
@@ -50,7 +47,6 @@ public class EngagementValidationTests
     [Fact]
     public void BulkUpdate_Status_Completed_TicksAllThree()
     {
-        // Mirrors EngagementController BulkUpdateStatus
         var status = "Completed";
         var liked = status == "Completed" ? true : false;
         var commented = status == "Completed" ? true : false;
@@ -72,7 +68,6 @@ public class EngagementValidationTests
     [Fact]
     public void GuidClaim_TryParse_Guard()
     {
-        // B4 regression: Guid.Parse tanpa TryParse → FormatException
         bool TryParseClaim(string? claim, out Guid? id)
         {
             if (claim != null && Guid.TryParse(claim, out var g)) { id = g; return true; }

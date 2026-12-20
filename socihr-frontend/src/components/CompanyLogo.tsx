@@ -4,15 +4,9 @@ interface Props {
   name: string;
   size?: number;
   radius?: number;
-  /** Ranking position — rendered as a corner badge so the row keeps one left anchor. */
   rank?: number;
 }
 
-// Shape rule for this surface: cards 16px · logo tiles 12px · buttons pill-sm.
-// Tile is fixed-size so portrait (firearms), landscape (razia, pinky) and the
-// rimba banner (center-cropped via cover) share one rhythm. Monogram is
-// deliberately neutral slate — brand hues stay out of a surface where
-// green/amber/red carry compliance meaning. No animation (MOTION 3).
 export default function CompanyLogo({ name, size = 46, radius = 12, rank }: Props) {
   const brand = getCompanyBrand(name);
 
@@ -92,8 +86,6 @@ export default function CompanyLogo({ name, size = 46, radius = 12, rank }: Prop
         loading="lazy"
         style={{ width: "100%", height: "100%", objectFit: brand.fit, objectPosition: "center", display: "block" }}
         onError={(e) => {
-          // File missing (e.g. stale deploy) — swap to the same neutral
-          // monogram the no-logo path renders, never a broken icon.
           const el = e.currentTarget;
           el.style.display = "none";
           const parent = el.parentElement;

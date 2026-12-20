@@ -8,7 +8,6 @@ interface RotatingEarthProps {
   themeColor?: "peach-pink" | "indigo" | "dark";
 }
 
-// Major global enterprise monitoring hubs
 const GLOBAL_HUBS: [number, number, string][] = [
   [101.6869, 3.139, "Kuala Lumpur"],
   [103.8198, 1.3521, "Singapore"],
@@ -62,17 +61,15 @@ export default function RotatingEarth({
     const dotGroups = new Map<string, [number, number][]>();
 
     const render = () => {
-      // Clear entire canvas — completely transparent, zero outer glow
       ctx.clearRect(0, 0, w, h);
       const currentScale = projection.scale();
       const scaleFactor = currentScale / initialScale;
 
-      // --- 1. Clean Crisp Sphere Base (NO outer glow, sharp boundary) ---
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, currentScale, 0, 2 * Math.PI);
 
       if (themeColor === "peach-pink") {
-        ctx.fillStyle = "rgba(255, 248, 245, 0.75)"; // clean subtle peach cream fill
+        ctx.fillStyle = "rgba(255, 248, 245, 0.75)";
       } else if (themeColor === "dark") {
         ctx.fillStyle = "#0f172a";
       } else {
@@ -80,38 +77,34 @@ export default function RotatingEarth({
       }
       ctx.fill();
 
-      // Sharp, clean rim outline
       ctx.strokeStyle =
         themeColor === "peach-pink"
-          ? "rgba(251, 113, 133, 0.45)" // clean soft coral-pink rim
+          ? "rgba(251, 113, 133, 0.45)"
           : "rgba(99, 102, 241, 0.35)";
       ctx.lineWidth = 1.4 * scaleFactor;
       ctx.stroke();
 
       if (worldData) {
-        // --- 2. Clean Graticule Lat/Long Grid (NO glow) ---
         ctx.beginPath();
         path(graticule);
         ctx.strokeStyle =
           themeColor === "peach-pink"
-            ? "rgba(251, 146, 60, 0.22)" // crisp warm peach line
+            ? "rgba(251, 146, 60, 0.22)"
             : "rgba(99, 102, 241, 0.18)";
         ctx.lineWidth = 0.9 * scaleFactor;
         ctx.stroke();
 
-        // --- 3. Clean Coastlines / Land Contours ---
         ctx.beginPath();
         worldData.features.forEach((feat) => {
           path(feat);
         });
         ctx.strokeStyle =
           themeColor === "peach-pink"
-            ? "rgba(244, 63, 94, 0.38)" // clean soft rose contour
+            ? "rgba(244, 63, 94, 0.38)"
             : "rgba(79, 70, 229, 0.35)";
         ctx.lineWidth = 1.0 * scaleFactor;
         ctx.stroke();
 
-        // --- 4. Sharp Land Surface Dots (Peach, Coral & Soft Pink) ---
         const center = projection.invert?.([w / 2, h / 2]);
         const visible = (point: [number, number]) => !!center && d3.geoDistance(point, center) < Math.PI / 2;
         for (const [color, points] of dotGroups) {
@@ -128,7 +121,6 @@ export default function RotatingEarth({
           ctx.fill();
         }
 
-        // --- 5. Clean Global Hub Indicators (Sharp vector points, no fuzzy glow) ---
         GLOBAL_HUBS.forEach(([lng, lat]) => {
           if (!visible([lng, lat])) return;
           const coord = projection([lng, lat]);
@@ -139,7 +131,6 @@ export default function RotatingEarth({
             coord[1] >= 0 &&
             coord[1] <= h
           ) {
-            // Clean outer ring
             ctx.beginPath();
             ctx.arc(coord[0], coord[1], 4.2 * scaleFactor, 0, 2 * Math.PI);
             ctx.strokeStyle =
@@ -149,7 +140,6 @@ export default function RotatingEarth({
             ctx.lineWidth = 1.1;
             ctx.stroke();
 
-            // Clean solid center dot
             ctx.beginPath();
             ctx.arc(coord[0], coord[1], 2.2 * scaleFactor, 0, 2 * Math.PI);
             ctx.fillStyle =
@@ -298,7 +288,6 @@ export default function RotatingEarth({
           height: "auto",
           display: "block",
           background: "transparent",
-          // Strictly NO glow or drop shadow
           filter: "none",
         }}
       />

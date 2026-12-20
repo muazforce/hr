@@ -1,24 +1,16 @@
-/**
- * SplitText — ReactBits-inspired word-by-word entrance animation.
- * Uses motion/react with IntersectionObserver. No Tailwind needed.
- * Respects prefers-reduced-motion via MotionConfig in parent.
- */
 import { useRef, useEffect, useState, type CSSProperties } from "react";
 import { motion, type Transition } from "motion/react";
 
 interface SplitTextProps {
   text: string;
-  /** "words" | "chars" — split unit */
   splitBy?: "words" | "chars";
-  delay?: number;          // stagger between units (seconds)
-  duration?: number;       // per-unit duration (seconds)
+  delay?: number;
+  duration?: number;
   ease?: Transition["ease"];
-  yOffset?: number;        // initial Y translate in px
+  yOffset?: number;
   style?: CSSProperties;
   className?: string;
-  /** Threshold 0–1 for IntersectionObserver */
   threshold?: number;
-  /** Fire once only */
   once?: boolean;
 }
 
@@ -83,7 +75,6 @@ export default function SplitText({
           }}
           style={{
             display: "inline-block",
-            /* Add non-breaking space back for word-split */
             marginRight: splitBy === "words" && i < units.length - 1 ? "0.28em" : 0,
           }}
         >

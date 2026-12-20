@@ -3,17 +3,11 @@ import { motion, type Variants } from "motion/react";
 
 interface AnimatedListProps {
   children: ReactNode;
-  /** Delay between each child appearance in seconds (default: 0.05) */
   stagger?: number;
-  /** Initial delay before starting the list sequence in seconds (default: 0.02) */
   delay?: number;
-  /** Direction from which items enter: 'up' | 'down' | 'left' | 'right' | 'fade' (default: 'up') */
   direction?: "up" | "down" | "left" | "right" | "fade";
-  /** Distance in pixels to translate from (default: 12) */
   distance?: number;
-  /** Additional container class */
   className?: string;
-  /** Additional container inline styles */
   style?: CSSProperties;
 }
 

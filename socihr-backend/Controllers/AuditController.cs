@@ -13,7 +13,6 @@ public class AuditController : ControllerBase
     private readonly AppDbContext _db;
     public AuditController(AppDbContext db) => _db = db;
 
-    // GET /api/audit?page=1&pageSize=50&engagementId=xxx
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] Guid? engagementId,
@@ -32,13 +31,11 @@ public class AuditController : ControllerBase
             .Take(pageSize)
             .ToListAsync();
 
-        // Enrich with user names
         var userIds = items.Select(a => a.UpdatedBy).Distinct().ToList();
         var users = await _db.Users
             .Where(u => userIds.Contains(u.UserID))
             .ToListAsync();
 
-        // Enrich with engagement + staff info
         var engIds = items.Select(a => a.EngagementID).Distinct().ToList();
         var engagements = await _db.Engagements
             .Include(e => e.Staff)
@@ -60,7 +57,6 @@ public class AuditController : ControllerBase
                 a.NewStatus,
                 UpdatedBy = user?.Username ?? a.UpdatedBy.ToString(),
                 a.UpdatedAt,
-                // Enriched
                 StaffName = eng?.Staff?.FullName ?? "-",
                 Department = eng?.Staff?.Department ?? "-",
                 PlatformName = eng?.Post?.Platform?.PlatformName ?? "-",
@@ -70,7 +66,6 @@ public class AuditController : ControllerBase
 
         return Ok(new { total, page, pageSize, items = result });
     }
-
 
     [Authorize(Roles = "SuperAdmin")]
     [HttpGet("security")]

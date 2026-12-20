@@ -26,6 +26,6 @@ export function readComposition(): SphereComposition {
         return { logos, settings: { ...DEFAULT_SETTINGS, count: Math.round(number("count", 8, 100)), size: number("size", .16, .65), depth: number("depth", .005, .22), perspective: number("perspective", 25, 65), speed: number("speed", .02, .6), tilt: number("tilt", -45, 45), direction: s.direction === -1 ? -1 : 1, layout: s.layout === "rings" ? "rings" : "spiral", surface: /^#[\da-f]{6}$/i.test(s.surface) ? s.surface : DEFAULT_SETTINGS.surface, wireframe: s.wireframe === true, autoRotate: s.autoRotate !== false, showSurface: s.showSurface === true } };
       }
     }
-  } catch { /* A blocked or corrupt browser store falls back to the shipped composition. */ }
+  } catch {}
   return { logos: DEFAULT_LOGOS, settings: { ...DEFAULT_SETTINGS } };
 }

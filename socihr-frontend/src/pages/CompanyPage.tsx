@@ -26,7 +26,6 @@ import { useChartPalette } from "../lib/chartTheme";
 const treeShakenECharts = { use, graphic, init, getInstanceByDom, dispose };
 use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
-// Ikon Lucide (pustaka) — satu famili untuk seluruh aliran Company
 import {
   Briefcase as BriefcaseIcon,
   Plus as PlusIcon,
@@ -152,7 +151,6 @@ export default function CompanyPage() {
     });
   }
 
-  // Combine full company list with performance stats
   const displayCompanies = useMemo(() => {
     return companies
       .map((c, i) => {
@@ -171,7 +169,6 @@ export default function CompanyPage() {
       .sort((a, b) => b.rate - a.rate);
   }, [companies, performance]);
 
-  // Executive KPI summary metrics
   const summaryMetrics = useMemo(() => {
     if (companies.length === 0) return null;
     const totalCompleted = displayCompanies.reduce((acc, cur) => acc + cur.completed, 0);
@@ -187,9 +184,8 @@ export default function CompanyPage() {
     };
   }, [companies, displayCompanies]);
 
-  // Memoized company chart options
   const companyChartOption = useMemo(() => {
-    const sortedPerf = [...performance].sort((a, b) => a.rate - b.rate); // Ascending for horizontal bar
+    const sortedPerf = [...performance].sort((a, b) => a.rate - b.rate);
 
     return {
       backgroundColor: "transparent",
@@ -255,7 +251,6 @@ export default function CompanyPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Page Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -320,7 +315,6 @@ export default function CompanyPage() {
           </div>
         </div>
 
-        {/* Minimalist Metric Strip */}
         {summaryMetrics && !loading && (
           <div
             style={{
@@ -419,7 +413,6 @@ export default function CompanyPage() {
           </div>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 24, alignItems: "start" }}>
-            {/* Left side: Company Ranking List */}
             <div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
                 <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-1)" }}>
@@ -525,7 +518,6 @@ export default function CompanyPage() {
               )}
             </div>
 
-            {/* Right side: Chart Visualization */}
             <div
               style={{
                 background: "var(--white)",
@@ -564,7 +556,6 @@ export default function CompanyPage() {
         )}
       </div>
 
-      {/* Add Company Modal */}
       <AnimatePresence>
         {showAddModal && (
           <div

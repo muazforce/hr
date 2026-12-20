@@ -108,7 +108,6 @@ test.describe('Reports — Critical Flow', () => {
       await fromInput.fill('2026-12-31');
       await toInput.fill('2026-01-01');
       await page.waitForTimeout(500);
-      // Alert should fire — just verify no crash
       await expect(page.locator('text=Reports')).toBeVisible();
     }
   });

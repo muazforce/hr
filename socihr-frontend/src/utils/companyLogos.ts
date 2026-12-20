@@ -1,17 +1,5 @@
-// Per-company brand assets. Logos live in `public/logos/` (transparent PNG, HD).
-// Companies without a logo file (e.g. Skytrack Billboard) resolve to null
-// and render as a neutral monogram via <CompanyLogo/> — never a broken icon.
-//
-// HOW TO ADD A LOGO for a new company:
-//   1. Drop a transparent-background PNG into `socihr-frontend/public/logos/`
-//      (short kebab-case name, ~1200-1600px wide is plenty for ≤54px tiles).
-//   2. Add one entry to BRANDS below with lowercase match aliases.
-//   3. Wide banners (like rimba) should use fit: "cover"; standard marks "contain".
-
 export interface CompanyBrand {
-  /** Public path to the logo, or null when no file exists (monogram fallback). */
   logo: string | null;
-  /** "contain" for standard marks, "cover" for wide banners cropped to center. */
   fit: "contain" | "cover";
 }
 
@@ -23,7 +11,6 @@ function normalize(name: string): string {
     .trim();
 }
 
-// Longest keys first — "rimba razia" must win before a bare "razia" check.
 const BRANDS: { match: string[]; logo: string | null; fit: CompanyBrand["fit"] }[] = [
   {
     match: ["rimba razia", "rimba", "terengganu petting zoo"],

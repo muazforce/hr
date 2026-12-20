@@ -26,10 +26,8 @@ public static class LogoProcessor
         int width = original.Width;
         int height = original.Height;
 
-        // Create an RGBA_8888 bitmap with full alpha support
         using var resultBitmap = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
 
-        // Sample corner background color
         var c0 = original.GetPixel(2, 2);
         var c1 = original.GetPixel(width - 3, 2);
         var c2 = original.GetPixel(2, height - 3);
@@ -39,7 +37,6 @@ public static class LogoProcessor
         float bgG = (c0.Green + c1.Green + c2.Green + c3.Green) / 4f;
         float bgB = (c0.Blue + c1.Blue + c2.Blue + c3.Blue) / 4f;
 
-        // Perform breadth-first flood fill from borders to identify outer background area
         bool[,] isBackground = new bool[width, height];
         var queue = new Queue<(int x, int y)>();
 
@@ -49,13 +46,11 @@ public static class LogoProcessor
             if (isBackground[x, y]) return;
 
             var px = original.GetPixel(x, y);
-            // Color distance to background / lightness check
             float dr = px.Red - bgR;
             float dg = px.Green - bgG;
             float db = px.Blue - bgB;
             float dist = MathF.Sqrt(dr * dr + dg * dg + db * db);
 
-            // Also check pure brightness (white/near-white)
             float brightness = (px.Red + px.Green + px.Blue) / 3f;
 
             if (dist < 40f || (brightness > 242 && dist < 70f))
@@ -65,7 +60,6 @@ public static class LogoProcessor
             }
         }
 
-        // Initialize queue with all 4 outer edges
         for (int x = 0; x < width; x++)
         {
             TryEnqueue(x, 0);
@@ -86,7 +80,6 @@ public static class LogoProcessor
             TryEnqueue(cx, cy - 1);
         }
 
-        // Now compute smooth alpha and de-matte for each pixel
         int minX = width, maxX = 0, minY = height, maxY = 0;
 
         for (int y = 0; y < height; y++)
@@ -107,7 +100,6 @@ public static class LogoProcessor
                 }
                 else
                 {
-                    // Check near edges of background for feathering
                     if (brightness > 248 && dist < 20f)
                     {
                         alpha = 0;
@@ -132,7 +124,6 @@ public static class LogoProcessor
                     if (y > maxY) maxY = y;
                 }
 
-                // De-matte color if semi-transparent
                 if (alpha == 0)
                 {
                     resultBitmap.SetPixel(x, y, new SKColor(0, 0, 0, 0));
@@ -152,7 +143,6 @@ public static class LogoProcessor
             }
         }
 
-        // Add small padding to bounding box
         int pad = 8;
         minX = Math.Max(0, minX - pad);
         minY = Math.Max(0, minY - pad);
@@ -162,7 +152,6 @@ public static class LogoProcessor
         int cropW = Math.Max(1, maxX - minX + 1);
         int cropH = Math.Max(1, maxY - minY + 1);
 
-        // Make it a clean square bounding box if desired or cropped
         using var cropped = new SKBitmap(cropW, cropH, SKColorType.Rgba8888, SKAlphaType.Premul);
         using (var canvas = new SKCanvas(cropped))
         {

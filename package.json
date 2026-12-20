@@ -1,19 +1,11 @@
 {
-  "name": "hr_project",
+  "name": "socihr-e2e",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "End-to-end tests for SociHR",
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
-    "test:ui": "playwright test --ui",
-    "grasp": "grasp . --no-open",
-    "grasp:report": "grasp . --report",
-    "grasp:frontend": "grasp ./socihr-frontend --report",
-    "grasp:backend": "grasp ./socihr-backend --report",
-    "grasp:rules": "grasp . --rules",
-    "grasp:check": "grasp . --check",
-    "grasp:sarif": "grasp . --format=sarif"
+    "test:ui": "playwright test --ui"
   },
   "repository": {
     "type": "git",
@@ -30,11 +22,5 @@
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@types/node": "^26.1.1"
-  },
-  "dependencies": {
-    "@vercel/analytics": "^2.0.1",
-    "cline": "^3.0.57",
-    "gsap": "^3.15.0",
-    "motion": "^14.0.0"
   }
 }

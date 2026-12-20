@@ -7,7 +7,6 @@ public class MonitoringSession
     public Guid CreatedBy { get; set; }
     public DateTime CreatedAt { get; set; }
     
-    // Archive fields
     public bool IsArchived { get; set; } = false;
     public Guid? ArchivedBy { get; set; }
     public DateTime? ArchivedAt { get; set; }

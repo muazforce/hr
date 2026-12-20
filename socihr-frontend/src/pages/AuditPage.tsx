@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import Layout from "../components/Layout";
 import { getAuditTrail, type AuditItem } from "../services/api";
 
-
 function parseDateOnly(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -118,7 +117,6 @@ export default function AuditPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -161,7 +159,6 @@ export default function AuditPage() {
           </div>
         </div>
 
-        {/* Search & Filter Bar */}
         <div
           style={{
             display: "flex",
@@ -298,7 +295,6 @@ export default function AuditPage() {
           </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, marginTop: 20 }}>
             <button

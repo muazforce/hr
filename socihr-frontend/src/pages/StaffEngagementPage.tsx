@@ -3,10 +3,6 @@ import Layout from "../components/Layout";
 import { useDateFilter, getDateRange, DATE_FILTERS } from "../contexts/DateFilterContext";
 import { getStaffEngagementStats, getStaffList, type StaffEngagementStats } from "../services/api";
 
-// ==========================================
-// Crisp Lucide SVG Icon Components
-// ==========================================
-
 function CheckCheckIcon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -158,7 +154,6 @@ export default function StaffEngagementPage() {
   const [perfTab, setPerfTab] = useState<"all" | "top" | "mid" | "low">("all");
   const [page, setPage] = useState(1);
 
-  // Fetch true total staff count (unfiltered) once on mount
   useEffect(() => {
     getStaffList()
       .then((data) => setTotalStaffCount(data.length))
@@ -214,7 +209,6 @@ export default function StaffEngagementPage() {
   return (
     <Layout>
       <div style={{ padding: "28px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Page Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 24 }}>
           <div>
             <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "var(--text-1)", letterSpacing: "-0.02em" }}>
@@ -262,7 +256,6 @@ export default function StaffEngagementPage() {
           </div>
         </div>
 
-        {/* Minimalist Metric Strip */}
         <div
           style={{
             display: "grid",
@@ -352,7 +345,6 @@ export default function StaffEngagementPage() {
           </div>
         </div>
 
-        {/* Search, Filter Toolbar & Performance Threshold Tabs */}
         <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
           <div
             style={{
@@ -452,7 +444,6 @@ export default function StaffEngagementPage() {
             </select>
           </div>
 
-          {/* Performance Threshold Filter Tabs */}
           <div style={{ display: "flex", gap: 6, background: "var(--surface)", padding: 4, borderRadius: 10, border: "1px solid var(--line)", width: "fit-content", flexWrap: "wrap" }}>
             {[
               { id: "all", label: "All Staff", count: stats.length },
@@ -499,7 +490,6 @@ export default function StaffEngagementPage() {
           </div>
         </div>
 
-        {/* Stats Table */}
         <div
           style={{
             background: "var(--white)",
@@ -682,7 +672,6 @@ export default function StaffEngagementPage() {
                 </table>
               </div>
 
-              {/* Modern Pagination Footer */}
               <div
                 style={{
                   padding: "14px 24px",

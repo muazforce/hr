@@ -119,7 +119,6 @@ export default function StaffForm({ staff, onSave, onClose, loading }: Props) {
               />
             </div>
 
-            {/* Staff Type toggle — Permanent or Intern */}
             <div>
               <label className="input-label">Staff Type</label>
               <div style={{ display: "flex", gap: 8 }}>

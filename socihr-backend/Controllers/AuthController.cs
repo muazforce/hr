@@ -65,7 +65,6 @@ public class AuthController : ControllerBase
                 return Unauthorized(new { message = "Incorrect username or password." });
             }
 
-            // Akaun dikunci sementara selepas terlalu banyak kegagalan
             if (user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTime.UtcNow)
             {
                 var retryAfter = (int)Math.Ceiling((user.LockoutEnd.Value - DateTime.UtcNow).TotalSeconds);
@@ -75,7 +74,6 @@ public class AuthController : ControllerBase
                 return StatusCode(423, new { message = "Account temporarily locked after too many failed attempts. Try again later.", retryAfterSeconds = retryAfter });
             }
 
-            // Check if password is valid (either BCrypt hash or plain text for migration)
             bool isValidPassword;
             bool isPlainTextPassword = false;
 
@@ -85,13 +83,11 @@ public class AuthController : ControllerBase
             }
             catch (BCrypt.Net.SaltParseException)
             {
-                // If salt is invalid (not a BCrypt hash), check plain text
                 isValidPassword = user.PasswordHash == request.Password;
                 isPlainTextPassword = isValidPassword;
             }
             catch
             {
-                // Any other exception, check plain text
                 isValidPassword = user.PasswordHash == request.Password;
                 isPlainTextPassword = isValidPassword;
             }
@@ -111,15 +107,13 @@ public class AuthController : ControllerBase
                 return Unauthorized(new { message = "Incorrect username or password." });
             }
 
-            // Berjaya — reset kaunter lockout
             user.FailedLoginAttempts = 0;
             user.LockoutEnd = null;
 
-            // If password was plain text, update it to a hash
             if (isPlainTextPassword)
             {
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
-                Console.WriteLine("✅ Updated user password to BCrypt hash!");
+                Console.WriteLine("Updated user password to BCrypt hash!");
             }
 
             Helpers.SecurityAuditLog.Write(_db, HttpContext, user.UserID, user.Username, "login.success",
@@ -131,8 +125,6 @@ public class AuthController : ControllerBase
                 throw new InvalidOperationException(
                     "JWT signing key is not configured. Set the 'JWT__Key' environment variable.");
 
-            // 2FA aktif — keluarkan token SEMENTARA (5 min, hanya laku untuk /2fa/verify;
-            // middleware di Program.cs menolaknya di endpoint lain)
             if (user.TwoFactorEnabled && !string.IsNullOrWhiteSpace(user.TotpSecret))
             {
                 var pending = IssuePendingToken(user, jwtKey);
@@ -157,7 +149,6 @@ public class AuthController : ControllerBase
             if (string.IsNullOrWhiteSpace(jwtKey))
                 throw new InvalidOperationException("JWT signing key is not configured.");
 
-            // Sahkan token sementara (tandatangan + tamat tempoh + tujuan)
             var handler = new JwtSecurityTokenHandler();
             ClaimsPrincipal principal;
             try
@@ -207,8 +198,6 @@ public class AuthController : ControllerBase
         }
     }
 
-    // POST /api/auth/2fa/setup — jana rahsia baharu untuk enrolment (perlu login).
-    // Pengaktifan hanya berlaku melalui /2fa/enable selepas kod disahkan.
     [Authorize]
     [HttpPost("2fa/setup")]
     public async Task<IActionResult> Setup2FA()
@@ -220,7 +209,7 @@ public class AuthController : ControllerBase
         var secretBytes = OtpNet.KeyGeneration.GenerateRandomKey(20);
         var secret = OtpNet.Base32Encoding.ToString(secretBytes);
         user.TotpSecret = secret;
-        user.TwoFactorEnabled = false; // kekal mati sehingga disahkan via /2fa/enable
+        user.TwoFactorEnabled = false;
         await _db.SaveChangesAsync();
 
         var issuer = "SociHR";
@@ -229,7 +218,6 @@ public class AuthController : ControllerBase
         return Ok(new { secret, otpauthUrl });
     }
 
-    // POST /api/auth/2fa/enable — aktifkan selepas kod TOTP disahkan (perlu login)
     [Authorize]
     [HttpPost("2fa/enable")]
     public async Task<IActionResult> Enable2FA([FromBody] TwoFactorCodeRequest request)
@@ -251,7 +239,6 @@ public class AuthController : ControllerBase
         return Ok(new { message = "Two-factor authentication enabled." });
     }
 
-    // POST /api/auth/2fa/disable — lumpuhkan dengan kod TOTP semasa (perlu login + kod)
     [Authorize]
     [HttpPost("2fa/disable")]
     public async Task<IActionResult> Disable2FA([FromBody] TwoFactorCodeRequest request)
@@ -316,7 +303,3 @@ public class AuthController : ControllerBase
         };
     }
 }
-
-public record LoginRequest(string Username, string Password);
-public record Verify2FARequest(string PendingToken, string Code);
-public record TwoFactorCodeRequest(string Code);

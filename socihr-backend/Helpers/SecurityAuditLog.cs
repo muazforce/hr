@@ -3,8 +3,6 @@ using socihr_backend.Models;
 
 namespace socihr_backend.Helpers;
 
-// Penulis audit keselamatan terpusat — simpan bersama SaveChangesAsync pemanggil
-// supaya audit dan aksi kekal konsisten dalam satu transaksi.
 public static class SecurityAuditLog
 {
     public static void Write(
@@ -16,8 +14,6 @@ public static class SecurityAuditLog
         string details)
     {
         var ip = http.Connection.RemoteIpAddress?.ToString() ?? "";
-        // Nota: di sebalik proxy/Render, RemoteIpAddress ialah IP proxy melainkan
-        // ForwardedHeaders dimajukan — masih berguna sebagai rekod, bukan untuk keputusan.
         db.SecurityAudits.Add(new SecurityAudit
         {
             AuditID = Guid.NewGuid(),

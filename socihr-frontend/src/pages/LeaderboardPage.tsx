@@ -9,10 +9,6 @@ import { useDateFilter, getDateRange } from "../contexts/DateFilterContext";
 import { queryClient } from "../lib/queryClient";
 import { queryKeys } from "../lib/queryKeys";
 
-// ==========================================
-// Crisp Lucide SVG Icon Components
-// ==========================================
-
 function TrophyIcon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -227,10 +223,6 @@ function BuildingIcon({ size = 16, color = "currentColor" }: { size?: number; co
   );
 }
 
-// ==========================================
-// Formatting Helpers for Clean Title Casing
-// ==========================================
-
 function toTitleCase(str: string): string {
   if (!str) return "";
   return str
@@ -314,7 +306,6 @@ export default function LeaderboardPage() {
     loadData();
   }, [filter, selectedDept]);
 
-  // Handle column sort toggle
   function handleSort(field: SortField) {
     if (sortField === field) {
       setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -324,14 +315,12 @@ export default function LeaderboardPage() {
     }
   }
 
-  // Copy staff name helper
   function handleCopyStaffName(name: string, id: string) {
     navigator.clipboard.writeText(name);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   }
 
-  // Export CSV
   function handleExportCsv() {
     if (leaderboard.length === 0) return;
     const headers = ["Rank", "Staff Name", "Department", "Position", "Score", "Likes", "Comments", "Shares", "Completed", "Total", "Completion Rate (%)", "Tier"];
@@ -359,7 +348,6 @@ export default function LeaderboardPage() {
     document.body.removeChild(link);
   }
 
-  // Filtered and sorted data
   const sortedList = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const filtered = leaderboard.filter(
@@ -387,7 +375,6 @@ export default function LeaderboardPage() {
     });
   }, [leaderboard, searchQuery, sortField, sortDirection]);
 
-  // Aggregate Metrics for Executive KPI bar
   const summaryMetrics = useMemo(() => {
     if (leaderboard.length === 0) return null;
     const totalScore = leaderboard.reduce((acc, cur) => acc + (cur.score || 0), 0);
@@ -395,7 +382,6 @@ export default function LeaderboardPage() {
     const totalRate = leaderboard.reduce((acc, cur) => acc + (cur.completionRate || 0), 0);
     const avgRate = Math.round(totalRate / leaderboard.length);
     
-    // Top department by score
     const deptMap: Record<string, number> = {};
     leaderboard.forEach((s) => {
       deptMap[s.department] = (deptMap[s.department] || 0) + s.score;
@@ -417,24 +403,19 @@ export default function LeaderboardPage() {
     };
   }, [leaderboard]);
 
-  // Reset to page 1 on query, dept, or sort change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedDept, sortField, sortDirection]);
 
-  // Pagination calculation
   const totalPages = Math.max(1, Math.ceil(sortedList.length / ITEMS_PER_PAGE));
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const endIndex = startIndex + ITEMS_PER_PAGE;
   const paginatedList = sortedList.slice(startIndex, endIndex);
 
-  // Podium top 3 (always extracted from base rank order)
   const top1 = leaderboard.length > 0 ? leaderboard[0] : null;
   const top2 = leaderboard.length > 1 ? leaderboard[1] : null;
   const top3 = leaderboard.length > 2 ? leaderboard[2] : null;
 
-  // Tie detection — markah sama = SERI (tiada tiebreaker senyap).
-  // Contoh: tiga staf 432 pts / 100% dipapar "SERI", bukan 1-2-3 palsu.
   const tie12 = !!top1 && !!top2 && top1.score === top2.score && top1.completionRate === top2.completionRate;
   const tie23 = !!top2 && !!top3 && top2.score === top3.score && top2.completionRate === top3.completionRate;
 
@@ -442,7 +423,6 @@ export default function LeaderboardPage() {
     <Layout>
       <Confetti trigger={fireConfetti} onComplete={() => setFireConfetti(false)} />
       <div style={{ padding: "32px 36px 64px", maxWidth: 1240, margin: "0 auto", width: "100%" }}>
-        {/* Page Header with Ambient Lighting */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16, marginBottom: 28 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -473,9 +453,7 @@ export default function LeaderboardPage() {
             </div>
           </div>
 
-          {/* Action Header Controls */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            {/* Scoring Rules Trigger Modal */}
             <button
               onClick={() => setShowRulesModal(true)}
               className="btn btn-secondary btn-sm"
@@ -493,7 +471,6 @@ export default function LeaderboardPage() {
               <span>Scoring Rules</span>
             </button>
 
-            {/* Export CSV Button */}
             <button
               onClick={handleExportCsv}
               disabled={leaderboard.length === 0}
@@ -512,7 +489,6 @@ export default function LeaderboardPage() {
               <span>Export CSV</span>
             </button>
 
-            {/* Search input */}
             <div style={{ position: "relative" }}>
               <input
                 type="text"
@@ -557,7 +533,6 @@ export default function LeaderboardPage() {
               )}
             </div>
 
-            {/* Department Filter */}
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
@@ -583,7 +558,6 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
-        {/* Executive Quick Stats Banner */}
         {summaryMetrics && !loading && (
           <div
             style={{
@@ -738,7 +712,6 @@ export default function LeaderboardPage() {
           </div>
         ) : (
           <>
-            {/* Top 3 Podium Showcase */}
             {searchQuery === "" && selectedDept === "All" && (
               <div
                 style={{
@@ -753,7 +726,6 @@ export default function LeaderboardPage() {
                   minWidth: 0,
                 }}
               >
-                {/* 2nd Place (Silver) */}
                 {top2 && (
                   <GlareHover borderRadius={20} maxTilt={6} scale={1.018} glareColor="rgba(226, 232, 240, 0.45)" style={{ minWidth: 0 }}>
                     <motion.div
@@ -868,7 +840,6 @@ export default function LeaderboardPage() {
                   </GlareHover>
                 )}
 
-                {/* 1st Place (Gold Crown) */}
                 {top1 && (
                   <GlareHover
                     borderRadius={22}
@@ -992,7 +963,6 @@ export default function LeaderboardPage() {
                   </GlareHover>
                 )}
 
-                {/* 3rd Place (Bronze) */}
                 {top3 && (
                   <GlareHover borderRadius={20} maxTilt={6} scale={1.018} glareColor="rgba(217, 119, 6, 0.35)" style={{ minWidth: 0 }}>
                     <motion.div
@@ -1109,7 +1079,6 @@ export default function LeaderboardPage() {
               </div>
             )}
 
-            {/* Complete Ranking Table - Impeccable & Taste Design */}
             <div
               style={{
                 background: "var(--white)",
@@ -1119,7 +1088,6 @@ export default function LeaderboardPage() {
                 overflow: "hidden",
               }}
             >
-              {/* Header section with summary */}
               <div
                 style={{
                   padding: "18px 26px",
@@ -1157,7 +1125,6 @@ export default function LeaderboardPage() {
                 </div>
               </div>
 
-              {/* Table Container */}
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
                   <thead>
@@ -1313,7 +1280,6 @@ export default function LeaderboardPage() {
                           e.currentTarget.style.transform = "translateX(0px)";
                         }}
                       >
-                        {/* Rank */}
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
                           {staff.rank === 1 ? (
                             <div
@@ -1382,7 +1348,6 @@ export default function LeaderboardPage() {
                           )}
                         </td>
 
-                        {/* Staff Member Info */}
                         <td style={{ padding: "16px 20px" }}>
                           <div
                             style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}
@@ -1425,7 +1390,6 @@ export default function LeaderboardPage() {
                           </div>
                         </td>
 
-                        {/* Department */}
                         <td style={{ padding: "16px 20px" }}>
                           <span
                             style={{
@@ -1439,7 +1403,6 @@ export default function LeaderboardPage() {
                           </span>
                         </td>
 
-                        {/* Score */}
                         <td style={{ padding: "16px 20px", textAlign: "right" }}>
                           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end" }}>
                             <span style={{ fontSize: "1.02rem", fontWeight: 800, color: "var(--accent)", fontVariantNumeric: "tabular-nums" }}>
@@ -1451,7 +1414,6 @@ export default function LeaderboardPage() {
                           </div>
                         </td>
 
-                        {/* Social Activity Metrics Group */}
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
                           <div
                             style={{
@@ -1481,7 +1443,6 @@ export default function LeaderboardPage() {
                           </div>
                         </td>
 
-                        {/* Completion / Progress */}
                         <td style={{ padding: "16px 20px" }}>
                           <div style={{ display: "flex", flexDirection: "column", gap: 5, width: 145 }}>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.78rem" }}>
@@ -1518,7 +1479,6 @@ export default function LeaderboardPage() {
                           </div>
                         </td>
 
-                        {/* Tier */}
                         <td style={{ padding: "16px 20px", textAlign: "center" }}>
                           <span
                             style={{
@@ -1566,7 +1526,6 @@ export default function LeaderboardPage() {
                 </table>
               </div>
 
-              {/* Pagination Bar (Max 1-10 per page) */}
               <div
                 style={{
                   padding: "16px 26px",
@@ -1585,7 +1544,6 @@ export default function LeaderboardPage() {
 
                 {totalPages > 1 && (
                   <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                    {/* First Page */}
                     <button
                       onClick={() => setCurrentPage(1)}
                       disabled={currentPage === 1}
@@ -1596,7 +1554,6 @@ export default function LeaderboardPage() {
                       <ChevronsLeftIcon size={14} />
                     </button>
 
-                    {/* Previous Page */}
                     <button
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
@@ -1607,7 +1564,6 @@ export default function LeaderboardPage() {
                       <ChevronLeftIcon size={14} />
                     </button>
 
-                    {/* Page Numbers */}
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
                       .filter((page) => {
                         return page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1;
@@ -1641,7 +1597,6 @@ export default function LeaderboardPage() {
                         );
                       })}
 
-                    {/* Next Page */}
                     <button
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
@@ -1652,7 +1607,6 @@ export default function LeaderboardPage() {
                       <ChevronRightIcon size={14} />
                     </button>
 
-                    {/* Last Page */}
                     <button
                       onClick={() => setCurrentPage(totalPages)}
                       disabled={currentPage === totalPages}
@@ -1670,7 +1624,6 @@ export default function LeaderboardPage() {
         )}
       </div>
 
-      {/* Scoring Rules Explanation Modal */}
       <AnimatePresence>
         {showRulesModal && (
           <div
