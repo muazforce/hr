@@ -54,31 +54,35 @@ Cara menukarnya ada dalam [OPERATIONS.md](OPERATIONS.md).
 | 1 | Had kadar dalam `appsettings.json` tidak berkuat kuasa kerana `EnableEndpointRateLimiting` ialah `false` | Tiada had 5 cubaan log masuk seminit. Penguncian akaun selepas 5 kali gagal ialah kawalan berasingan | Hidupkan tetapan itu, uji, dan semak pengesanan IP di belakang proksi Render |
 | 2 | Kata laluan pengguna boleh sependek 4 aksara | Mudah diteka | Naikkan had minimum |
 | 3 | Sejarah git mengandungi kata laluan database dan kunci JWT lama | Sesiapa yang boleh membaca repo boleh melihatnya | Pastikan kedua-duanya telah ditukar dan repo ialah Private |
+| 4 | Sejarah git dan `video/SociHR-motion-24s.mp4` mengandungi nama staf sebenar | Data peribadi staf boleh dilihat oleh sesiapa yang boleh membaca repo | Kekalkan repo sebagai Private dan jangan kongsi video itu di luar syarikat |
+| 5 | `npm audit` melaporkan 3 amaran pada dependency frontend: `react-router` dan `dompurify` (high), `react-router-dom` (moderate) | Belum dinilai satu per satu. Sebahagian amaran `react-router` melibatkan server rendering, yang tidak digunakan | Jalankan `npm audit fix` dalam `socihr-frontend`, kemudian uji semula sistem |
 
 ### Fungsi
 
 | # | Isu | Kesan |
 | --- | --- | --- |
-| 4 | Pengguna tidak boleh menukar kata laluan sendiri | Perlu SuperAdmin lain |
-| 5 | Tiada skrin untuk menghidupkan 2FA | Hanya boleh melalui API |
-| 6 | API tidak boleh membina database daripada kosong | Database baharu mesti dipulihkan daripada backup |
-| 7 | `dotnet run -- --seed` tidak memuatkan data contoh kerana `seed-dummy-data.sql` tiada | Hanya menjejaskan setup developer |
-| 8 | Alamat IP dalam log keselamatan mungkin alamat proksi Render, bukan pengguna | Kurang berguna untuk siasatan |
+| 6 | Pengguna tidak boleh menukar kata laluan sendiri | Perlu SuperAdmin lain |
+| 7 | Tiada skrin untuk menghidupkan 2FA | Hanya boleh melalui API |
+| 8 | API tidak boleh membina database daripada kosong | Database baharu mesti dipulihkan daripada backup |
+| 9 | `dotnet run -- --seed` tidak memuatkan data contoh kerana `seed-dummy-data.sql` tiada | Hanya menjejaskan setup developer |
+| 10 | Alamat IP dalam log keselamatan mungkin alamat proksi Render, bukan pengguna | Kurang berguna untuk siasatan |
+| 11 | Jadual `SessionCompany` wujud dalam database tetapi kosong dan tidak digunakan oleh kod | Tiada kesan pada sistem |
 
 ### Kod dan lesen
 
 | # | Isu | Kesan |
 | --- | --- | --- |
-| 9 | 3 daripada 66 test backend gagal (B2, B3 dan `Login_AllowsAnonymous`) | Tiada kesan pada sistem semasa. Dua test ditulis salah, satu lagi meminta `[AllowAnonymous]` pada `Login` |
-| 10 | `ReportsController.ExportPdf` dan `MonitoringPage.tsx` sangat besar | Lebih sukar diselenggara |
-| 11 | Senarai CORS dan `package.json` masih mengandungi alamat lama | Tiada kesan pada production |
-| 12 | QuestPDF menggunakan lesen Community | Syarikat perlu mengesahkan kelayakannya di https://www.questpdf.com/license/ |
+| 12 | 3 daripada 66 test backend gagal (B2, B3 dan `Login_AllowsAnonymous`) | Tiada kesan pada sistem semasa. Dua test ditulis salah, satu lagi meminta `[AllowAnonymous]` pada `Login` |
+| 13 | `ReportsController.ExportPdf` dan `MonitoringPage.tsx` sangat besar | Lebih sukar diselenggara |
+| 14 | Senarai CORS dan `package.json` masih mengandungi alamat lama | Tiada kesan pada production |
+| 15 | QuestPDF menggunakan lesen Community | Syarikat perlu mengesahkan kelayakannya di https://www.questpdf.com/license/ |
 
 ### Hosting
 
 | # | Isu | Kesan |
 | --- | --- | --- |
-| 13 | Service bergantung pada cron-job.org supaya tidak tidur, dan Cloudflare pernah menyekat ping itu | Halaman pertama mungkin lambat. Plan Render berbayar menghapuskan kebergantungan ini |
+| 16 | Service bergantung pada cron-job.org supaya tidak tidur, dan Cloudflare pernah menyekat ping itu | Halaman pertama mungkin lambat. Plan Render berbayar menghapuskan kebergantungan ini |
+| 17 | Restore backup telah diuji pada PostgreSQL 17 tempatan (21 Disember 2026), tetapi belum pada projek Supabase baharu | Buat satu latihan restore ke projek Supabase baharu selepas serahan |
 
 ## 5. Semakan bersama
 

@@ -85,6 +85,14 @@ Buat sekurang-kurangnya seminggu sekali dan sebelum setiap perubahan database. S
 pg_dump -h <HOST-SESSION-POOLER> -p 5432 -U <USER> -d postgres -n public -F c -f socihr-backup.dump
 ```
 
+Jika PowerShell memaparkan `pg_dump is not recognized`, gunakan laluan penuh, contohnya `& "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe"`. Cara yang sama digunakan untuk `pg_restore`.
+
+Selepas backup, semak bahawa ia datang daripada projek yang betul. Senarai ini mesti mengandungi `Staff`, `Engagement` dan `MonitoringSession`:
+
+```powershell
+pg_restore -l socihr-backup.dump | Select-String "TABLE DATA"
+```
+
 Fail backup mengandungi data staf dan hash kata laluan. Simpan di lokasi yang disulitkan dan terhad.
 
 ## Restore
@@ -99,7 +107,7 @@ pg_restore -h <HOST-PROJEK-BAHARU> -p 5432 -U <USER> -d postgres -n public --no-
 2. Tukar `ConnectionStrings__DefaultConnection` di Render kepada projek baharu.
 3. Uji log masuk dan laporan.
 
-> Proses restore ini belum diuji. Buat satu latihan restore selepas serahan supaya backup terbukti boleh digunakan.
+> Diuji pada 21 Disember 2026 dengan PostgreSQL 17 tempatan: semua 12 jadual dipulihkan tanpa ralat, dan log masuk, dashboard serta laporan PDF dan Excel berfungsi. Restore ke projek Supabase baharu belum diuji, jadi buat satu latihan selepas serahan.
 
 ## Tukar URL sistem
 

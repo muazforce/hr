@@ -1,6 +1,8 @@
 # Struktur Database
 
-PostgreSQL di Supabase, 11 jadual dalam schema `public`. Dokumen ini berdasarkan `socihr-backend/Data/AppDbContext.cs` dan `Models/`. Ia belum dibandingkan dengan database production.
+PostgreSQL di Supabase, 12 jadual dalam schema `public`. Sistem menggunakan 11 daripadanya. Jadual `SessionCompany` kosong dan tidak digunakan oleh kod.
+
+Senarai jadual telah disemak dengan backup production bertarikh 21 Disember 2026. Butiran kolum berdasarkan `socihr-backend/Data/AppDbContext.cs` dan `Models/`.
 
 Nama jadual dan kolum menggunakan huruf besar, jadi SQL mesti memakai tanda petikan, contohnya `SELECT * FROM "Staff"`.
 
