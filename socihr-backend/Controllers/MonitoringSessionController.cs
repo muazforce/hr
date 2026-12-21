@@ -20,6 +20,10 @@ public class MonitoringSessionController : AppControllerBase
 {
     public MonitoringSessionController(AppDbContext db) : base(db) { }
 
+    private Task<bool> HasOtherDepartmentTicksAsync(IQueryable<Engagement> engagements, string deptName) =>
+        engagements.AnyAsync(e => (e.IsLiked || e.IsCommented || e.IsShared) &&
+            (e.Staff!.Department == null || e.Staff.Department != deptName));
+
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] bool includeArchived = false)
     {
@@ -227,6 +231,10 @@ public class MonitoringSessionController : AppControllerBase
             {
                 var removePostIds = postsToRemove.Select(p => p.PostID).ToList();
 
+                var deptName = await GetDeptNameRestrictionAsync();
+                if (deptName != null && await HasOtherDepartmentTicksAsync(_db.Engagements.Where(e => removePostIds.Contains(e.PostID)), deptName))
+                    return Denied("Cannot remove these posts: other departments have already recorded engagement on them. Ask a SuperAdmin.");
+
                 var removeEngIds = await _db.Engagements
                     .Where(e => removePostIds.Contains(e.PostID))
                     .Select(e => e.EngagementID)
@@ -322,6 +330,10 @@ public class MonitoringSessionController : AppControllerBase
             var session = await _db.MonitoringSessions.FindAsync(id);
             if (session == null) return NotFound(new { message = "Session not found." });
 
+            var deptName = await GetDeptNameRestrictionAsync();
+            if (deptName != null && await HasOtherDepartmentTicksAsync(_db.Engagements.Where(e => e.SessionID == id), deptName))
+                return Denied("Cannot delete this session: other departments have already recorded engagement in it. Archive it or ask a SuperAdmin.");
+
             var engagementIds = await _db.Engagements
                 .Where(e => e.SessionID == id)
                 .Select(e => e.EngagementID)
@@ -381,6 +393,7 @@ public class MonitoringSessionController : AppControllerBase
         }
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost("{id:guid}/restore")]
     public async Task<IActionResult> RestoreSession(Guid id)
     {
@@ -405,6 +418,7 @@ public class MonitoringSessionController : AppControllerBase
         }
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet("archived")]
     public async Task<IActionResult> GetArchivedSessions()
     {
@@ -488,11 +502,13 @@ public class MonitoringSessionController : AppControllerBase
             .Distinct()
             .ToListAsync();
 
+        var deptName = await GetDeptNameRestrictionAsync();
         var staffIdsToAdd = req.StaffIds.Distinct().ToList();
         var validStaff = await _db.Staff
             .Where(s => staffIdsToAdd.Contains(s.StaffID) 
                         && s.Status == "Active" 
                         && !s.IsArchived
+                        && (deptName == null || s.Department == deptName)
                         && !existingStaffIds.Contains(s.StaffID))
             .ToListAsync();
 
@@ -530,6 +546,8 @@ public class MonitoringSessionController : AppControllerBase
 
         var staff = await _db.Staff.FindAsync(staffId);
         if (staff == null) return NotFound(new { message = "Staff not found." });
+        if (!await CanAccessDepartmentAsync(staff.Department))
+            return Denied("You can only remove staff in your own department.");
 
         var engagements = await _db.Engagements
             .Where(e => e.SessionID == sessionId && e.StaffID == staffId)
@@ -573,6 +591,7 @@ public class MonitoringSessionController : AppControllerBase
 
             var sessionIds = sessions.Select(s => s.SessionID).ToList();
 
+            var deptName = await GetDeptNameRestrictionAsync();
             var engagements = await _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
@@ -580,7 +599,7 @@ public class MonitoringSessionController : AppControllerBase
                 .ThenInclude(p => p!.Platform)
                 .Include(e => e.Post)
                 .ThenInclude(p => p!.Company)
-                .Where(e => sessionIds.Contains(e.SessionID))
+                .Where(e => sessionIds.Contains(e.SessionID) && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             var pdf = SessionPdfReport.GenerateMultiPdfDocument(sessions, engagements);
@@ -619,6 +638,7 @@ public class MonitoringSessionController : AppControllerBase
 
             var sessionIds = sessions.Select(s => s.SessionID).ToList();
 
+            var deptName = await GetDeptNameRestrictionAsync();
             var engQuery = _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
@@ -626,7 +646,7 @@ public class MonitoringSessionController : AppControllerBase
                 .ThenInclude(p => p!.Platform)
                 .Include(e => e.Post)
                 .ThenInclude(p => p!.Company)
-                .Where(e => sessionIds.Contains(e.SessionID));
+                .Where(e => sessionIds.Contains(e.SessionID) && (deptName == null || e.Staff!.Department == deptName));
 
             var engagements = await engQuery.ToListAsync();
 
@@ -635,7 +655,7 @@ public class MonitoringSessionController : AppControllerBase
             if (req.SelectedPlatformIDs != null && req.SelectedPlatformIDs.Count > 0)
                 engagements = engagements.Where(e => e.Post != null && req.SelectedPlatformIDs.Any(id => id == e.Post.PlatformID)).ToList();
 
-            var pdf = await SessionPdfReport.GenerateCustomReportPdf(_db,sessions, engagements, req);
+            var pdf = await SessionPdfReport.GenerateCustomReportPdf(_db, sessions, engagements, req, deptName);
 
             var fileName = $"custom-report-{sessions.Count}-sessions.pdf";
             Audit("report.exported", $"custom-report pdf ({sessions.Count} sessions)");
@@ -660,6 +680,7 @@ public class MonitoringSessionController : AppControllerBase
             if (session == null)
                 return NotFound(new { message = "Session not found." });
 
+            var deptName = await GetDeptNameRestrictionAsync();
             var engagements = await _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
@@ -667,7 +688,7 @@ public class MonitoringSessionController : AppControllerBase
                 .ThenInclude(p => p!.Platform)
                 .Include(e => e.Post)
                 .ThenInclude(p => p!.Company)
-                .Where(e => e.SessionID == id)
+                .Where(e => e.SessionID == id && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             var reportData = SessionReportBuilder.BuildReportData(session, engagements);
@@ -696,12 +717,13 @@ public class MonitoringSessionController : AppControllerBase
             if (session == null)
                 return NotFound(new { message = "Session not found." });
 
+            var deptName = await GetDeptNameRestrictionAsync();
             var engagements = await _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
                 .Include(e => e.Post).ThenInclude(p => p!.Platform)
                 .Include(e => e.Post).ThenInclude(p => p!.Company)
-                .Where(e => e.SessionID == id)
+                .Where(e => e.SessionID == id && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             var reportData = SessionReportBuilder.BuildReportData(session, engagements);
@@ -746,12 +768,13 @@ public class MonitoringSessionController : AppControllerBase
 
             var sessionIds = sessions.Select(s => s.SessionID).ToList();
 
+            var deptName = await GetDeptNameRestrictionAsync();
             var engagements = await _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
                 .Include(e => e.Post).ThenInclude(p => p!.Platform)
                 .Include(e => e.Post).ThenInclude(p => p!.Company)
-                .Where(e => sessionIds.Contains(e.SessionID))
+                .Where(e => sessionIds.Contains(e.SessionID) && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             using var workbook = new XLWorkbook();

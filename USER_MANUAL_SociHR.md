@@ -449,7 +449,7 @@ hr/
 
 **Akaun & Keselamatan:**
 - Password disulitkan (BCrypt). Token login sah 60 minit.
-- Kadar had login: 5 cubaan seminit (anti-brute-force).
+- Akaun dikunci 15 minit selepas 5 kali kata laluan salah.
 - Peranan dikuatkuasa di backend (SuperAdmin / DeptAdmin).
 - Sila tukar `ADMIN_PASSWORD` default dan kunci JWT selepas terima projek. Jangan dedahkan connection string.
 

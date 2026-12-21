@@ -462,7 +462,7 @@ internal static class SessionPdfReport
         }).GeneratePdf();
     }
 
-    internal static async Task<byte[]> GenerateCustomReportPdf(AppDbContext db,List<MonitoringSession> sessions, List<Engagement> engagements, CustomReportRequest req)
+    internal static async Task<byte[]> GenerateCustomReportPdf(AppDbContext db,List<MonitoringSession> sessions, List<Engagement> engagements, CustomReportRequest req, string? deptName = null)
     {
         var accentColors = new[] { "#1e40af", "#059669", "#d97706", "#7c3aed", "#dc2626" };
         var dateLabel = "";
@@ -475,7 +475,7 @@ internal static class SessionPdfReport
         if (req.IncludeStaffRanking || req.IncludePerformanceStaff)
         {
             var allRanked = await StaffRankingHelper.GetRanking(db, "top", null,
-                req.DateFrom, req.DateTo);
+                req.DateFrom, req.DateTo, deptName);
             top10 = allRanked.Take(10).ToList();
             bottom10 = allRanked.OrderBy(r => r.CompletionRate).ThenBy(r => r.Completed).Take(10).ToList();
             if (req.IncludePerformanceStaff)

@@ -28,6 +28,7 @@ public class DepartmentController : ControllerBase
         return Ok(departments);
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateDepartmentRequest req)
     {
@@ -57,6 +58,7 @@ public class DepartmentController : ControllerBase
         });
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {

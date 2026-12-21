@@ -621,7 +621,7 @@ export default function DashboardPage() {
           setFilter(DATE_FILTERS[index].value);
           showToast(`Switched filter: ${DATE_FILTERS[index].label}`, "success");
         }
-      } else if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey) {
+      } else if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey && !isDeptAdmin()) {
         e.preventDefault();
         setShowSnapshotModal(true);
       }

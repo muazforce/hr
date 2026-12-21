@@ -29,18 +29,10 @@ public class StaffController : AppControllerBase
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(s => s.Status == status);
 
-        if (User.IsInRole("DeptAdmin"))
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null)
         {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (deptName != null)
-                    query = query.Where(s => s.Department == deptName);
-            }
+            query = query.Where(s => s.Department == deptName);
         }
         else if (!string.IsNullOrWhiteSpace(department))
         {
@@ -73,18 +65,10 @@ public class StaffController : AppControllerBase
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(s => s.Status == status);
 
-        if (User.IsInRole("DeptAdmin"))
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null)
         {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (deptName != null)
-                    query = query.Where(s => s.Department == deptName);
-            }
+            query = query.Where(s => s.Department == deptName);
         }
         else if (!string.IsNullOrWhiteSpace(department))
         {
@@ -116,19 +100,8 @@ public class StaffController : AppControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        if (User.IsInRole("DeptAdmin"))
-        {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (staff.Department != deptName)
-                    return Forbid();
-            }
-        }
+        if (!await CanAccessDepartmentAsync(staff.Department))
+            return Forbid();
 
         return Ok(staff);
     }
@@ -140,19 +113,8 @@ public class StaffController : AppControllerBase
         if (staff == null)
             return NotFound(new { message = "Staff not found." });
 
-        if (User.IsInRole("DeptAdmin"))
-        {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (staff.Department != deptName)
-                    return Forbid();
-            }
-        }
+        if (!await CanAccessDepartmentAsync(staff.Department))
+            return Forbid();
 
         var sessionsQ = _db.MonitoringSessions.AsNoTracking().Where(s => !s.IsArchived);
         if (from.HasValue)
@@ -216,17 +178,12 @@ public class StaffController : AppControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] StaffRequest req)
     {
-        if (User.IsInRole("DeptAdmin"))
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null)
         {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                req = req with { Department = deptName };
-            }
+            if (deptName == NoDepartment)
+                return Denied("Your account is not assigned to a department.");
+            req = req with { Department = deptName };
         }
 
         return await CreateStaffInternal(req);
@@ -258,19 +215,12 @@ public class StaffController : AppControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        if (User.IsInRole("DeptAdmin"))
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null)
         {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (staff.Department != deptName)
-                    return Forbid();
-                req = req with { Department = deptName };
-            }
+            if (staff.Department != deptName)
+                return Forbid();
+            req = req with { Department = deptName };
         }
         else
         {
@@ -333,19 +283,8 @@ public class StaffController : AppControllerBase
         var staff = await _db.Staff.FindAsync(id);
         if (staff == null) return NotFound(new { message = "Staff not found." });
 
-        if (User.IsInRole("DeptAdmin"))
-        {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (staff.Department != deptName)
-                    return Forbid();
-            }
-        }
+        if (!await CanAccessDepartmentAsync(staff.Department))
+            return Forbid();
 
         staff.Status = staff.Status == "Active" ? "Inactive" : "Active";
         await _db.SaveChangesAsync();
@@ -363,18 +302,10 @@ public class StaffController : AppControllerBase
             staffQuery = staffQuery.Where(s => s.Status == status);
         staffQuery = staffQuery.Where(s => !s.IsArchived);
 
-        if (User.IsInRole("DeptAdmin"))
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null)
         {
-            var deptId = GetDeptIdRestriction();
-            if (deptId.HasValue)
-            {
-                var deptName = await _db.Departments
-                    .Where(d => d.DepartmentID == deptId)
-                    .Select(d => d.DepartmentName)
-                    .FirstOrDefaultAsync();
-                if (deptName != null)
-                    staffQuery = staffQuery.Where(s => s.Department == deptName);
-            }
+            staffQuery = staffQuery.Where(s => s.Department == deptName);
         }
         else if (!string.IsNullOrWhiteSpace(department))
         {

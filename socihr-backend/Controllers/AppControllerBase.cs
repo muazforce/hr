@@ -26,20 +26,23 @@ public abstract class AppControllerBase : ControllerBase
     protected void Audit(string action, string details) =>
         SecurityAuditLog.Write(_db, HttpContext, CurrentUserId, CurrentUserName, action, details);
 
-    protected Guid? GetDeptIdRestriction()
-    {
-        if (!User.IsInRole("DeptAdmin")) return null;
-        var claim = User.FindFirst("DepartmentID")?.Value;
-        return claim != null ? Guid.Parse(claim) : null;
-    }
+    protected const string NoDepartment = "__no_department__";
 
     protected async Task<string?> GetDeptNameRestrictionAsync()
     {
-        var deptId = GetDeptIdRestriction();
-        if (!deptId.HasValue) return null;
+        if (!User.IsInRole("DeptAdmin")) return null;
+        if (!Guid.TryParse(User.FindFirst("DepartmentID")?.Value, out var deptId)) return NoDepartment;
         return await _db.Departments
             .Where(d => d.DepartmentID == deptId)
             .Select(d => d.DepartmentName)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync() ?? NoDepartment;
     }
+
+    protected async Task<bool> CanAccessDepartmentAsync(string? department)
+    {
+        var restriction = await GetDeptNameRestrictionAsync();
+        return restriction == null || department == restriction;
+    }
+
+    protected ObjectResult Denied(string message) => StatusCode(403, new { message });
 }

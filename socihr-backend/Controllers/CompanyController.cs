@@ -28,6 +28,7 @@ public class CompanyController : ControllerBase
         return Ok(companies);
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCompanyRequest req)
     {
@@ -51,6 +52,7 @@ public class CompanyController : ControllerBase
         });
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet("{id:guid}/performance")]
     public async Task<IActionResult> GetPerformance(Guid id, [FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
@@ -117,6 +119,7 @@ public class CompanyController : ControllerBase
         });
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {

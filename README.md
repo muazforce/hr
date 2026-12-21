@@ -10,7 +10,17 @@ SociHR tracks staff engagement (likes, comments, shares) on company social media
 | Backend | ASP.NET Core 8 Web API, Entity Framework Core, PostgreSQL (Supabase) |
 | Reports | QuestPDF (PDF), ClosedXML (Excel) |
 | Auth | JWT with optional TOTP two-factor login |
-| Hosting | Docker on Render, with a scheduled GitHub Action that keeps the service awake |
+| Hosting | Docker on Render, kept awake by a cron-job.org job that calls `/health` |
+
+## Documentation
+
+In Bahasa Melayu:
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database](docs/DATABASE.md)
+- [API reference](docs/API.md)
+- [Operations](docs/OPERATIONS.md): deploy, rollback, backup, troubleshooting
+- [Handover](docs/HANDOVER.md): checklist and known issues
 
 ## Repository layout
 
@@ -48,7 +58,7 @@ Requirements: Node 20+, .NET 8 SDK, and a PostgreSQL database.
    dotnet run
    ```
 
-   On first start the API creates missing tables and columns. Set `ADMIN_PASSWORD` to create the initial `admin` user. Run `dotnet run -- --seed` to load dummy data.
+   The API cannot build an empty database: restore a backup first (see [docs/OPERATIONS.md](docs/OPERATIONS.md)). On start it only adds a few missing tables and columns. Set `ADMIN_PASSWORD` to create the initial `admin` user.
 3. Start the frontend (http://localhost:5173):
 
    ```
@@ -68,7 +78,6 @@ Requirements: Node 20+, .NET 8 SDK, and a PostgreSQL database.
 | `Jwt__Issuer`, `Jwt__Audience` | Token issuer and audience (`socihr-backend` / `socihr-frontend`) |
 | `ADMIN_PASSWORD` | Creates the `admin` user if it does not exist |
 | `SOCIHR_BEHIND_PROXY` | Set to `true` when running behind the nginx gateway |
-| `RENDER_URL` (GitHub secret) | Used by the keep-alive workflow |
 
 ## Tests
 
@@ -81,7 +90,9 @@ npm install && npx playwright test
 
 Render builds the root `Dockerfile`: it builds the frontend, publishes the backend, and copies the frontend build into `wwwroot`.
 
+The free Render plan sleeps after a period without traffic. A cron-job.org job calls `GET /health` on a schedule to keep it awake. When the service URL changes, update that job.
+
 ## Roles
 
 - **SuperAdmin**: full access, including user management.
-- **DeptAdmin**: limited to staff and reports of their own department.
+- **DeptAdmin**: limited to staff, engagement, dashboards and reports of their own department. The API enforces this; see [docs/API.md](docs/API.md).

@@ -53,7 +53,7 @@ Untuk memudahkan anda mengendalikan sistem ini tanpa rasa takut atau keliru deng
 ![Halaman Log Masuk](./login%20page.png)
 
 1. Buka pelayar web anda (disyorkan menggunakan **Google Chrome** atau **Microsoft Edge**).
-2. Masukkan alamat laman web SociHR (contoh: `https://socihr.onrender.com/login`).
+2. Masukkan alamat laman web SociHR (contoh: `https://mf-socihr.onrender.com/login`).
 3. Anda akan melihat halaman **Account Login**:
    * **USERNAME**: Masukkan nama pengguna anda (contoh: `admin` atau nama akaun jabatan anda).
    * **PASSWORD**: Masukkan kata laluan anda. Anda boleh klik ikon mata 👁️ untuk memastikan ejaan kata laluan betul.

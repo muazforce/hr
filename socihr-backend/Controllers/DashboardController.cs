@@ -22,11 +22,13 @@ public class DashboardController : AppControllerBase
     private string CacheKey(string prefix, DateTime? from, DateTime? to) =>
         $"{prefix}|{from?.ToString("yyyyMMdd") ?? "na"}|{to?.ToString("yyyyMMdd") ?? "na"}";
 
-    private IQueryable<Engagement> FilteredEngagements(DateTime? from, DateTime? to)
+    private IQueryable<Engagement> FilteredEngagements(DateTime? from, DateTime? to, string? deptName = null)
     {
         var q = _db.Engagements
             .AsNoTracking()
             .Where(e => !e.Session!.IsArchived);
+        if (deptName != null)
+            q = q.Where(e => e.Staff!.Department == deptName);
         if (from.HasValue)
         {
             var fd = DateOnly.FromDateTime(from.Value);
@@ -102,13 +104,14 @@ public class DashboardController : AppControllerBase
     public async Task<IActionResult> GetMonthly([FromQuery] int? year)
     {
         var y = year ?? DateTime.UtcNow.Year;
-        var key = CacheKey("monthly", null, null) + $"|{y}";
+        var deptName = await GetDeptNameRestrictionAsync();
+        var key = CacheKey($"monthly|{deptName ?? "all"}", null, null) + $"|{y}";
         if (_cache.TryGetValue(key, out object? cached) && cached != null)
             return Ok(cached);
 
         var data = await _db.Engagements
             .AsNoTracking()
-            .Where(e => e.Session!.SessionDate.Year == y && !e.Session.IsArchived)
+            .Where(e => e.Session!.SessionDate.Year == y && !e.Session.IsArchived && (deptName == null || e.Staff!.Department == deptName))
             .GroupBy(e => e.Session!.SessionDate.Month)
             .Select(g => new
             {
@@ -127,7 +130,8 @@ public class DashboardController : AppControllerBase
     [HttpGet("weekly")]
     public async Task<IActionResult> GetWeekly([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
-        var key = CacheKey("weekly", from, to);
+        var deptName = await GetDeptNameRestrictionAsync();
+        var key = CacheKey($"weekly|{deptName ?? "all"}", from, to);
         if (_cache.TryGetValue(key, out object? cached) && cached != null)
             return Ok(cached);
 
@@ -152,7 +156,7 @@ public class DashboardController : AppControllerBase
 
         var engAgg = await _db.Engagements
             .AsNoTracking()
-            .Where(e => sessionIds.Contains(e.SessionID))
+            .Where(e => sessionIds.Contains(e.SessionID) && (deptName == null || e.Staff!.Department == deptName))
             .GroupBy(e => e.SessionID)
             .Select(g => new
             {
@@ -188,11 +192,12 @@ public class DashboardController : AppControllerBase
     [HttpGet("platform-comparison")]
     public async Task<IActionResult> GetPlatformComparison([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
-        var key = CacheKey("platform", from, to);
+        var deptName = await GetDeptNameRestrictionAsync();
+        var key = CacheKey($"platform|{deptName ?? "all"}", from, to);
         if (_cache.TryGetValue(key, out object? cached) && cached != null)
             return Ok(cached);
 
-        var data = await FilteredEngagements(from, to)
+        var data = await FilteredEngagements(from, to, deptName)
             .GroupBy(e => e.Post!.Platform!.PlatformName)
             .Select(g => new
             {
@@ -224,7 +229,8 @@ public class DashboardController : AppControllerBase
     public async Task<IActionResult> GetHeatmap([FromQuery] int? year)
     {
         var y = year ?? DateTime.UtcNow.Year;
-        var key = CacheKey("heatmap", null, null) + $"|{y}";
+        var deptName = await GetDeptNameRestrictionAsync();
+        var key = CacheKey($"heatmap|{deptName ?? "all"}", null, null) + $"|{y}";
         if (_cache.TryGetValue(key, out object? cached) && cached != null)
             return Ok(cached);
 
@@ -233,7 +239,7 @@ public class DashboardController : AppControllerBase
 
         var data = await _db.Engagements
             .AsNoTracking()
-            .Where(e => e.Session!.SessionDate >= startDate && e.Session.SessionDate <= endDate && !e.Session.IsArchived)
+            .Where(e => e.Session!.SessionDate >= startDate && e.Session.SessionDate <= endDate && !e.Session.IsArchived && (deptName == null || e.Staff!.Department == deptName))
             .GroupBy(e => e.Session!.SessionDate)
             .Select(g => new
             {
@@ -251,7 +257,8 @@ public class DashboardController : AppControllerBase
     [HttpGet("company-performance")]
     public async Task<IActionResult> GetCompanyPerformance([FromQuery] DateTime? from, [FromQuery] DateTime? to)
     {
-        var key = CacheKey("company", from, to);
+        var deptName = await GetDeptNameRestrictionAsync();
+        var key = CacheKey($"company|{deptName ?? "all"}", from, to);
         if (_cache.TryGetValue(key, out object? cached) && cached != null)
             return Ok(cached);
 
@@ -259,7 +266,7 @@ public class DashboardController : AppControllerBase
 
         var engAggQuery = _db.Engagements
             .AsNoTracking()
-            .Where(e => e.Post!.CompanyID != null && !e.Session!.IsArchived);
+            .Where(e => e.Post!.CompanyID != null && !e.Session!.IsArchived && (deptName == null || e.Staff!.Department == deptName));
         if (from.HasValue)
         {
             var fd = DateOnly.FromDateTime(from.Value);
@@ -296,6 +303,7 @@ public class DashboardController : AppControllerBase
         return Ok(result);
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost("snapshot/create")]
     public async Task<IActionResult> CreateSnapshot([FromBody] CreateSnapshotRequest req)
     {
@@ -349,6 +357,7 @@ public class DashboardController : AppControllerBase
         }
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet("snapshot/list")]
     public async Task<IActionResult> GetSnapshots()
     {
@@ -367,6 +376,7 @@ public class DashboardController : AppControllerBase
         }
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet("snapshot/{id}")]
     public async Task<IActionResult> GetSnapshot(Guid id)
     {
@@ -386,6 +396,7 @@ public class DashboardController : AppControllerBase
         }
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpDelete("snapshot/{id}")]
     public async Task<IActionResult> DeleteSnapshot(Guid id)
     {
@@ -605,6 +616,8 @@ public class DashboardController : AppControllerBase
         if (sA == null || sB == null)
             return BadRequest(new { message = "Both session IDs must be valid." });
 
+        var deptName = await GetDeptNameRestrictionAsync();
+
         async Task<object> BuildSessionStats(MonitoringSession session)
         {
             var engs = await _db.Engagements
@@ -612,7 +625,7 @@ public class DashboardController : AppControllerBase
                 .Include(e => e.Staff)
                 .Include(e => e.Post)
                     .ThenInclude(p => p!.Platform)
-                .Where(e => e.SessionID == session.SessionID)
+                .Where(e => e.SessionID == session.SessionID && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             var totalStaff = engs.Select(e => e.StaffID).Distinct().Count();

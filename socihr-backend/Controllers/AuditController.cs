@@ -5,7 +5,7 @@ using socihr_backend.Data;
 
 namespace socihr_backend.Controllers;
 
-[Authorize]
+[Authorize(Roles = "SuperAdmin")]
 [ApiController]
 [Route("api/[controller]")]
 public class AuditController : ControllerBase
@@ -67,7 +67,6 @@ public class AuditController : ControllerBase
         return Ok(new { total, page, pageSize, items = result });
     }
 
-    [Authorize(Roles = "SuperAdmin")]
     [HttpGet("security")]
     public async Task<IActionResult> GetSecurity(
         [FromQuery] string? action, 

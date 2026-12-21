@@ -9,16 +9,18 @@ namespace socihr_backend.Controllers;
 [Authorize(Roles = "SuperAdmin,DeptAdmin")]
 [ApiController]
 [Route("api/[controller]")]
-public class EngagementController : ControllerBase
+public class EngagementController : AppControllerBase
 {
-    private readonly AppDbContext _db;
-    public EngagementController(AppDbContext db) => _db = db;
+    private const string OtherDepartment = "You can only update staff in your own department.";
+
+    public EngagementController(AppDbContext db) : base(db) { }
 
     [HttpGet]
     public async Task<IActionResult> GetBySession([FromQuery] Guid sessionId)
     {
         try
         {
+            var deptName = await GetDeptNameRestrictionAsync();
             var engagements = await _db.Engagements
                 .AsNoTracking()
                 .Include(e => e.Staff)
@@ -26,7 +28,7 @@ public class EngagementController : ControllerBase
                     .ThenInclude(p => p!.Platform)
                 .Include(e => e.Post)
                     .ThenInclude(p => p!.Company)
-                .Where(e => e.SessionID == sessionId)
+                .Where(e => e.SessionID == sessionId && (deptName == null || e.Staff!.Department == deptName))
                 .ToListAsync();
 
             var result = engagements
@@ -66,8 +68,9 @@ public class EngagementController : ControllerBase
     [HttpPatch("{id:guid}/status")]
     public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest req)
     {
-        var engagement = await _db.Engagements.FindAsync(id);
+        var engagement = await _db.Engagements.Include(e => e.Staff).FirstOrDefaultAsync(e => e.EngagementID == id);
         if (engagement == null) return NotFound(new { message = "Engagement not found." });
+        if (!await CanAccessDepartmentAsync(engagement.Staff?.Department)) return Denied(OtherDepartment);
 
         var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         var userId = userIdClaim != null ? Guid.Parse(userIdClaim) : Guid.Empty;
@@ -97,9 +100,11 @@ public class EngagementController : ControllerBase
         try
         {
             var engagement = await _db.Engagements
+                .Include(e => e.Staff)
                 .Include(e => e.Post).ThenInclude(p => p!.Platform)
                 .FirstOrDefaultAsync(e => e.EngagementID == id);
             if (engagement == null) return NotFound(new { message = "Engagement not found." });
+            if (!await CanAccessDepartmentAsync(engagement.Staff?.Department)) return Denied(OtherDepartment);
 
             var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var userId = userIdClaim != null ? Guid.Parse(userIdClaim) : Guid.Empty;
@@ -152,8 +157,9 @@ public class EngagementController : ControllerBase
     [HttpPatch("{id:guid}/reason")]
     public async Task<IActionResult> UpdateReason(Guid id, [FromBody] UpdateReasonRequest req)
     {
-        var engagement = await _db.Engagements.FindAsync(id);
+        var engagement = await _db.Engagements.Include(e => e.Staff).FirstOrDefaultAsync(e => e.EngagementID == id);
         if (engagement == null) return NotFound(new { message = "Engagement not found." });
+        if (!await CanAccessDepartmentAsync(engagement.Staff?.Department)) return Denied(OtherDepartment);
 
         var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         var userId = userIdClaim != null ? Guid.Parse(userIdClaim) : Guid.Empty;
@@ -178,12 +184,17 @@ public class EngagementController : ControllerBase
         var userId = userIdClaim != null ? Guid.Parse(userIdClaim) : Guid.Empty;
 
         var engagements = await _db.Engagements
+            .Include(e => e.Staff)
             .Include(e => e.Post).ThenInclude(p => p!.Platform)
             .Where(e => req.EngagementIDs.Contains(e.EngagementID))
             .ToListAsync();
 
         if (engagements.Count == 0)
             return NotFound(new { message = "No engagements found." });
+
+        var deptName = await GetDeptNameRestrictionAsync();
+        if (deptName != null && engagements.Any(e => e.Staff?.Department != deptName))
+            return Denied(OtherDepartment);
 
         var now = DateTime.UtcNow;
         var audits = new List<AuditTrail>();
