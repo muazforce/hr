@@ -42,7 +42,7 @@ Cara menukarnya ada dalam [OPERATIONS.md](OPERATIONS.md).
 | [DATABASE.md](DATABASE.md) | Struktur database dan skrip SQL | ☐ |
 | [API.md](API.md) | Senarai API dan akses | ☐ |
 | [OPERATIONS.md](OPERATIONS.md) | Deploy, backup, penyelesaian masalah | ☐ |
-| Manual pengguna (`USER_MANUAL_SociHR.md`, `user manual/`) | Panduan untuk HR | ☐ |
+| Manual pengguna (PDF dan video di menu **User Manual** dalam sistem; sumber di `user manual/`) | Panduan untuk HR | ☐ |
 | `socihr-backup.dump` (diserahkan berasingan, tidak disimpan dalam repo) | Backup database | ☐ |
 
 ## 4. Isu yang diketahui

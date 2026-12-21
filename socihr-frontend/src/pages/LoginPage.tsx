@@ -622,33 +622,6 @@ export default function LoginPage() {
           </form>
           )}
 
-          <div style={{
-            marginTop: 40,
-            paddingTop: 20,
-            borderTop: "1px solid var(--line)",
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 12
-          }}>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "var(--text-2)", letterSpacing: "0.08em", textTransform: "uppercase" }}>Enterprise Security Standards</span>
-            <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--green)" }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                SOC 2 Compliance
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--accent)" }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                ISO 27001
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "var(--text-2)" }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ color: "var(--amber)" }}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                AES-256 SSL
-              </div>
-            </div>
-          </div>
-
           <p style={{ fontSize: 11, color: "var(--text-2)", textAlign: "center", marginTop: 32, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
             <span>© 2026 SociHR</span>
             <span style={{ opacity: 0.5 }}>•</span>

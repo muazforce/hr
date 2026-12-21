@@ -11,6 +11,8 @@ Selamat datang ke **SociHR (Social Media Engagement Monitor for HR Teams)**!
 
 ![Paparan Utama Landing Page](./landing%20page.png)
 
+> **Nota**: Semua nama staf, syarikat dan angka dalam gambar manual ini ialah data contoh.
+
 ### Mengapa Sistem Ini Dicipta?
 Dalam dunia perniagaan moden, kakitangan sering digalakkan untuk menyokong penjenamaan syarikat dengan menyukai (*Like*), memberi komen (*Comment*), dan berkongsi (*Share*) hantaran rasmi syarikat. 
 
@@ -23,7 +25,7 @@ Sebelum adanya sistem ini, pegawai HR terpaksa:
 1. **Pemantauan Berpusat**: Pantau 3 platform serentak dalam satu jadual matrik interaktif.
 2. **Pengesahan Pantas**: Tanda status staf dengan hanya satu klik (*All 3 / One-Click Verification*).
 3. **Laporan Automatik**: Jana laporan prestasi dalam bentuk PDF kemas atau Microsoft Excel dengan pecahan jabatan dan syarikat.
-4. **Ketelusan & Integriti**: Setiap perubahan status direkodkan dalam Jejak Audit (*Audit Trail*) untuk mengelakkan sebarang kekeliruan.
+4. **Ketelusan**: Setiap perubahan status *Completed* atau *Missed* direkodkan dalam Jejak Audit (*Audit Trail*) untuk mengelakkan sebarang kekeliruan.
 
 ---
 
@@ -34,14 +36,14 @@ Untuk memudahkan anda mengendalikan sistem ini tanpa rasa takut atau keliru deng
 | Istilah Bahasa Inggeris | Maksud Dalam Bahasa Melayu | Penerangan Ringkas |
 | :--- | :--- | :--- |
 | **Active Staff** | Kakitangan Aktif | Kakitangan yang sedang berkhidmat dan didaftarkan untuk pemantauan. |
-| **Monitoring Session** | Sesi Pemantauan | Satu aktiviti pemantauan harian atau tugasan kempen media sosial pada tarikh tertentu (contoh: Tugasan 01 Oktober 2026). |
+| **Monitoring Session** | Sesi Pemantauan | Satu aktiviti pemantauan harian atau tugasan kempen media sosial pada tarikh tertentu (contoh: Tugasan 21 Disember 2026). |
 | **Expected Actions** | Jumlah Tugasan Sepatutnya | Jumlah keseluruhan tindakan (Like, Comment, Share) yang wajib dibuat oleh semua staf bagi sesi berkenaan. |
 | **Completed Actions / Ticks**| Tindakan Telah Disiapkan | Jumlah tugasan yang telah dibuat oleh staf dan disahkan oleh HR. |
 | **Missed Actions** | Tindakan Belum / Tidak Dibuat | Tugasan yang ditinggalkan atau belum diselesaikan oleh staf. |
 | **Overall Compliance Rate (%)** | Peratusan Kadar Kepatuhan | Peratus kejayaan staf menyelesaikan tugasan: `(Jumlah Siap ÷ Jumlah Sepatutnya) × 100%`. |
 | **Engagement Matrix** | Matriks Penglibatan | Jadual interaktif berbentuk grid kotak semak untuk menanda Like, Comment, dan Share bagi setiap staf. |
 | **Leaderboard** | Papan Pendahulu / Kedudukan | Paparan kedudukan staf paling aktif mengikut kutipan mata interaksi tertinggi. |
-| **Snapshot** | Tangkapan Rekod (Snapshot) | Fungsi menyimpan salinan keadaan data Dashboard pada sesuatu masa tertentu sebagai rekod arkib kekal. |
+| **Snapshot** | Tangkapan Rekod (Snapshot) | Fungsi menyimpan salinan keadaan data Dashboard pada sesuatu masa. Salinan ini tidak berubah walaupun data semasa berubah. |
 | **Audit Trail** | Jejak Audit | Rekod log keselamatan yang mencatat siapa yang mengubah status staf, bila ia diubah, dan dari status apa ke status apa. |
 
 ---
@@ -61,7 +63,7 @@ Untuk memudahkan anda mengendalikan sistem ini tanpa rasa takut atau keliru deng
 5. Sistem akan mengesahkan akaun anda dan membawa anda terus ke halaman **Dashboard**.
 
 > [!NOTE]
-> Sistem SociHR dilindungi dengan ciri piawaian keselamatan industri (*Enterprise Security Standards: SOC 2, ISO 27001, AES-256 SSL*) bagi memastikan maklumat staf dan data syarikat sentiasa selamat.
+> Akaun akan dikunci selama 15 minit selepas 5 kali kata laluan salah. Jika terlupa kata laluan, minta Super Admin menetapkannya semula. Jangan kongsi kata laluan anda.
 
 ---
 
@@ -77,12 +79,16 @@ Di sebelah kiri skrin anda, terdapat bar menu navigasi yang boleh diakses pada b
 * ☑️ **Staff Ticks**: Semakan prestasi dan peratusan kepatuhan staf individu.
 * 👁️ **Monitoring**: Pusat operasi utama HR untuk menyemak dan menanda tugasan harian media sosial.
 * 📑 **Reports**: Penjanaan laporan rasmi dalam format PDF dan Excel.
-* ⚡ **Audit Trail**: Buku log keselamatan yang merekodkan sejarah setiap perubahan data.
+* ⚡ **Audit Trail**: Rekod perubahan status tugasan staf: siapa, bila dan daripada status apa.
 * 🖼️ **Snapshots**: Ruang melihat dan membandingkan salinan data dashboard yang pernah disimpan.
 * 🗄️ **Archived**: Rekod staf atau sesi lama yang telah diarkibkan.
-* 👤 **User Management**: Pengurusan akaun pentadbir sistem (khusus untuk Super Admin).
+* 👤 **User Management**: Pengurusan akaun pentadbir sistem.
+* 📘 **User Manual**: Manual PDF dan video tutorial ini.
 * 🌓 **Light Mode / Dark Mode**: Suis untuk menukar warna tema skrin antara mod cerah atau mod gelap.
 * 🚪 **Log Out**: Butang untuk keluar daripada sistem secara selamat selepas selesai bertugas.
+
+> [!NOTE]
+> **Dept Admin** tidak akan melihat menu Departments, Companies, Audit Trail, Snapshots, Archived dan User Management. Menu tersebut hanya untuk **Super Admin**. Lihat bahagian 15.1.
 
 ---
 
@@ -104,17 +110,17 @@ Di bahagian atas Dashboard, anda boleh memilih tempoh analisis yang dikehendaki 
 ### 4.2 Butang Tindakan Pantas (Penjuru Kanan Atas)
 * 🏆 **Leaderboard**: Lompat terus ke halaman papan kedudukan staf.
 * 🔀 **Compare Sessions**: Membandingkan prestasi antara dua sesi pemantauan yang berbeza.
-* 💾 **Save Snapshot (Shortcut kekunci 'S')**: Menyimpan salinan data semasa dashboard untuk rujukan masa depan.
-* 📂 **View Snapshots**: Membuka senarai fail snapshot yang telah disimpan.
+* 💾 **Save Snapshot (Shortcut kekunci 'S')**: Menyimpan salinan data semasa dashboard untuk rujukan masa depan (Super Admin sahaja).
+* 📂 **View Snapshots**: Membuka senarai snapshot yang telah disimpan (Super Admin sahaja).
 * 📥 **Download PDF**: Menjana salinan fail PDF kemas bagi paparan dashboard semasa untuk tujuan cetakan atau mesyuarat pengurusan.
 
 ### 4.3 Enam Kad Metrik Penting (KPI Cards)
-1. **ACTIVE STAFF**: Jumlah kakitangan aktif yang berdaftar dalam sistem (contoh: 54 orang).
-2. **TRACKED SESSIONS**: Bilangan sesi tugasan pemantauan yang diadakan dalam tempoh yang dipilih (contoh: 1 sesi).
-3. **EXPECTED ACTIONS**: Jumlah tindakan yang sepatutnya dibuat oleh kakitangan (contoh: 1,872 tindakan).
-4. **COMPLETED ACTIONS**: Jumlah tindakan yang telah berjaya diselesaikan oleh staf (contoh: 828 tindakan).
-5. **MISSED ACTIONS**: Jumlah tindakan yang tertinggal atau belum dibuat oleh staf (contoh: 1,044 tindakan).
-6. **OVERALL COMPLIANCE**: Peratusan keseluruhan kepatuhan organisasi (contoh: 44%).
+1. **ACTIVE STAFF**: Jumlah kakitangan aktif yang berdaftar dalam sistem (contoh: 30 orang).
+2. **TRACKED SESSIONS**: Bilangan sesi tugasan pemantauan yang diadakan dalam tempoh yang dipilih (contoh: 8 sesi).
+3. **EXPECTED ACTIONS**: Jumlah tindakan yang sepatutnya dibuat oleh kakitangan (contoh: 7,020 tindakan).
+4. **COMPLETED ACTIONS**: Jumlah tindakan yang telah berjaya diselesaikan oleh staf (contoh: 5,372 tindakan).
+5. **MISSED ACTIONS**: Jumlah tindakan yang tertinggal atau belum dibuat oleh staf (contoh: 1,648 tindakan).
+6. **OVERALL COMPLIANCE**: Peratusan keseluruhan kepatuhan organisasi (contoh: 77%).
 
 ---
 
@@ -155,7 +161,7 @@ Pada halaman ini, HR boleh melihat kad prestasi setiap syarikat:
 ### 5.2 Cara Menambah Syarikat Baru (*Add Company*)
 1. Klik butang ungu **[+ Add Company]** di bahagian atas kanan.
 2. Satu tetingkap kecil akan muncul:
-   * Masukkan nama syarikat (contoh: `Syarikat ABC Sdn Bhd`).
+   * Masukkan nama syarikat (contoh: `Kafe Contoh`).
 3. Klik butang **[Save]** atau **[Add]**.
 4. Syarikat baru akan terus muncul dalam senarai dan boleh dipilih semasa membuat sesi pemantauan.
 
@@ -164,7 +170,7 @@ Pada halaman ini, HR boleh melihat kad prestasi setiap syarikat:
 ![Paparan Profil Syarikat](./Companies%202.png)
 
 Untuk melihat prestasi sesebuah syarikat secara terperinci:
-1. Klik pada nama mana-mana syarikat dalam senarai (contoh: *Razia Village*).
+1. Klik pada nama mana-mana syarikat dalam senarai (contoh: *Kafe Contoh*).
 2. Anda akan dibawa ke halaman profil syarikat yang memaparkan:
    * Bilangan sesi yang melibatkan syarikat tersebut.
    * Jumlah tugasan selesai dan jumlah keseluruhan.
@@ -189,10 +195,10 @@ Modul ini membolehkan HR menyusun kakitangan mengikut jabatan atau unit masing-m
 
 ### 6.1 Memahami Maklumat Jabatan
 Di bahagian atas, terdapat ringkasan:
-* **Departments**: Jumlah jabatan yang wujud (contoh: 9 jabatan).
+* **Departments**: Jumlah jabatan yang wujud (contoh: 6 jabatan).
 * **Total Staff**: Jumlah keseluruhan staf dalam semua jabatan.
 * **Avg Headcount**: Purata bilangan pekerja bagi setiap jabatan.
-* **Largest Unit**: Jabatan yang mempunyai staf paling ramai (contoh: *Account*).
+* **Largest Unit**: Jabatan yang mempunyai staf paling ramai (contoh: *Jualan*).
 
 ### 6.2 Cara Menambah Jabatan Baru (*Add Department*)
 1. Klik butang **[+ Add Department]** di penjuru kanan atas.
@@ -200,7 +206,7 @@ Di bahagian atas, terdapat ringkasan:
 3. Klik simpan.
 
 ### 6.3 Melihat Staf di Bawah Jabatan (*View Staff*)
-1. Setiap kotak jabatan memaparkan jumlah staf di dalamnya (contoh: `17 staff`).
+1. Setiap kotak jabatan memaparkan jumlah staf di dalamnya (contoh: `5 staff`).
 2. Klik pautan **View staff ↗** di bahagian bawah kad jabatan tersebut.
 3. Sistem akan membawa anda terus ke senarai kakitangan yang telah ditapis khusus untuk jabatan tersebut.
 
@@ -224,7 +230,7 @@ Halaman ini merupakan pangkalan data rasmi bagi semua kakitangan yang dipantau d
 ### 7.2 Cara Menambah Staf Baru (*Add Member*)
 1. Klik butang ungu **[+ Add Member]** di bahagian atas kanan skrin.
 2. Satu tetingkap borang (*Staff Form*) akan dipaparkan:
-   * **Full Name**: Masukkan nama penuh staf (contoh: *Nurul Athirah Binti Azman*).
+   * **Full Name**: Masukkan nama penuh staf (contoh: *Aina Contoh*).
    * **Department**: Pilih jabatan staf daripada menu pilihan turun.
    * **Position**: Masukkan jawatan staf (contoh: *Eksekutif Akaun*).
    * **Staff Type**: Tekan butang pilihan sama ada **Permanent** 🏢 atau **Intern** 🎓.
@@ -236,10 +242,10 @@ Halaman ini merupakan pangkalan data rasmi bagi semua kakitangan yang dipantau d
 Pada setiap baris nama kakitangan, terdapat beberapa butang tindakan penting:
 * ✏️ **Edit**: Untuk menukar nama, jabatan, jawatan, atau status staf.
 * 🟢/🔴 **Activate / Deactivate**: 
-  * Jika staf bercuti panjang atau cuti belajar, tekan **Deactivate** untuk menghentikan pemantauan sementara waktu tanpa memadam rekodnya.
+  * Jika staf bercuti panjang atau cuti belajar, tekan **Deactivate**. Staf itu tidak akan dimasukkan ke dalam sesi **baharu**. Sesi sedia ada tidak berubah; gunakan **Remove Staff** dalam sesi itu jika perlu.
   * Tekan **Activate** untuk mengaktifkan staf semula.
-* 📦 **Arkib (Archive)**: Memindahkan staf ke bahagian fail arkib (contohnya bagi staf yang telah meletakkan jawatan).
-* 🗑️ **Padam (Delete)**: Memadamkan rekod staf secara kekal daripada sistem.
+* 📦 **Arkib (Archive)**: Memindahkan staf ke bahagian fail arkib (contohnya bagi staf yang telah meletakkan jawatan). Super Admin sahaja.
+* 🗑️ **Padam (Delete)**: Memadamkan rekod staf secara kekal, **termasuk semua rekod tugasan dan sejarah auditnya**. Super Admin sahaja.
 
 ---
 
@@ -251,7 +257,7 @@ Modul **Staff Ticks** memberikan analisis terperinci mengenai prestasi individu 
 
 ### 8.1 Tab Penapis Kategori Prestasi
 HR boleh mengkategorikan staf dengan pantas menggunakan 4 tab berikut:
-1. **All Staff (59)**: Menunjukkan semua staf berdaftar.
+1. **All Staff (31)**: Menunjukkan semua staf berdaftar.
 2. **Top Performers (≥75%)**: Kakitangan teladan yang rajin menyelesaikan kebanyakan tugasan.
 3. **Moderate (50–74%)**: Kakitangan yang berada pada tahap sederhana.
 4. **Needs Attention (<50%)**: Kakitangan yang banyak tertinggal tugasan (perlu tindakan susulan oleh HR).
@@ -259,9 +265,9 @@ HR boleh mengkategorikan staf dengan pantas menggunakan 4 tab berikut:
 ![Halaman Staff Ticks Bahagian Bawah](./Staff%20Ticks%202.png)
 
 ### 8.2 Memahami Kolum Jadual
-* **COMPLETED TICKS**: Bilangan kotak tugasan yang telah ditanda siap (contoh: 36).
+* **COMPLETED TICKS**: Bilangan kotak tugasan yang telah ditanda siap (contoh: 234).
 * **MISSED TICKS**: Bilangan tugasan yang tidak dibuat (contoh: 0).
-* **COMPLIANCE RATE**: Bar penunjuk peratusan warna hijau beserta nisbah siap (contoh: `100% (36/36)`).
+* **COMPLIANCE RATE**: Bar penunjuk peratusan warna hijau beserta nisbah siap (contoh: `100% (234/234)`).
 * Anda boleh klik butang **[Export PDF]** untuk mencetak senarai kepatuhan staf ini.
 
 ---
@@ -272,20 +278,33 @@ Modul ini adalah ruang kerja harian yang paling penting bagi pegawai HR. Di sini
 
 ![Senarai Sesi Pemantauan](./Monitoring%201.png)
 
+#### Mencari sesi
+* **Butang bulan** (contoh: `Dec 2026`): Paparkan sesi bagi bulan itu sahaja. Tekan **All** untuk melihat semua sesi.
+* **Kotak carian**: Taip tarikh atau nama syarikat untuk mencari sesi.
+* **Kotak semak pada kad sesi**: Tandakan beberapa sesi untuk memuat turun satu laporan **PDF** atau **Excel** bagi semuanya.
+* **Ikon pada kad sesi**: Edit, arkib atau padam sesi.
+* Selepas sesi dipilih, tekan **Minimize** untuk mengecilkan senarai supaya jadual lebih luas.
+
+> [!CAUTION]
+> Memadam sesi akan memadam **semua tanda staf dan sejarah auditnya secara kekal**. Gunakan **Archive** jika rekod masih diperlukan. Sesi dikongsi oleh semua jabatan, jadi Dept Admin tidak boleh memadam sesi yang sudah ditanda oleh jabatan lain.
+
 ### 9.1 Cara Mencipta Sesi Pemantauan Baru (*New Session*)
 Setiap kali syarikat memuat naik hantaran baru di media sosial dan memerlukan staf untuk menyokongnya:
 1. Klik butang ungu **[+ New Session]** di bahagian atas kanan.
-2. Tetingkap pembantu sesi (*Session Wizard*) akan dibuka:
-   * **Tarikh Sesi (Session Date)**: Pilih tarikh hantaran tersebut dimuat naik (contoh: `2026-10-01`).
+2. Tetingkap **Create New Session** akan dibuka dengan tiga langkah: tarikh, syarikat dan platform.
+
+![Tetingkap Sesi Baru](./Monitoring%204.png)
+
+   * **Tarikh Sesi (Session Date)**: Pilih tarikh hantaran tersebut dimuat naik (contoh: `21/12/2026`).
    * **Pilih Syarikat (Select Companies)**: Tandakan syarikat yang terlibat (anda boleh tandakan semua syarikat).
    * **Pilih Platform**: Pilih platform yang terlibat (**Facebook**, **Instagram**, dan/atau **TikTok**). Anda juga boleh meletakkan pautan (*link URL*) ke hantaran berkenaan jika perlu.
-3. Klik **[Create Session]**. Sesi baru akan dipaparkan dalam bentuk kad grid di atas.
+3. Klik **[Create Session]**. Sesi baru akan dipaparkan sebagai kad dalam senarai sesi, dengan semua staf aktif dimasukkan secara automatik.
 
 ---
 
 ### 9.2 Menggunakan Matriks Penglibatan (*Engagement Matrix*)
 
-Setelah sesi dicipta, klik pada kad tarikh sesi tersebut (contoh: `01 Oct 2026`). Jadual **Engagement Matrix** akan dipaparkan di bawah:
+Setelah sesi dicipta, klik pada kad tarikh sesi tersebut (contoh: `21 Dec 2026`). Jadual **Engagement Matrix** akan dipaparkan di bawah:
 
 ![Matriks Penglibatan Sesi](./Monitoring%202.png)
 
@@ -305,17 +324,19 @@ Jadual ini memaparkan:
 ![Butang All 3 dan Reason Pada Matriks](./Monitoring%203.png)
 
 2. **Cara Pantas (Butang "All 3")** ⭐ *Fungsi Paling Digemari*:
-   * Sekiranya staf berkenaan telah menyelesaikan ketiga-tiga tugasan bagi sesuatu platform/syarikat, pegawai HR tidak perlu menanda satu persatu.
-   * Cukup dengan menekan butang hijau **[All 3]** di lajur paling kanan! Sistem akan menandakan Like, Comment, dan Share secara automatik dalam sekelip mata.
+   * Gunakan butang hijau **[All 3]** di lajur paling kanan jika staf telah menyelesaikan **semua** tugasan dalam sesi itu.
+   * Selepas anda mengesahkannya, sistem menandakan Like, Comment dan Share bagi **semua syarikat dan platform** dalam sesi tersebut.
+   * Jika staf hanya menyiapkan sebahagian, tandakan kotak semak satu persatu.
 
 3. **Cara Merekod Alasan (Butang "Reason")**:
    * Sekiranya staf tidak dapat menyiapkan tugasan atas sebab yang sah (contohnya: *Cuti Sakit (MC)*, *Cuti Bersalin*, *Menghadiri Kursus Luar*, atau *Tiada Akaun TikTok*):
    * Klik butang kelabu **[Reason]** pada baris staf berkenaan.
-   * Masukkan nota sebab tersebut. Ini memastikan staf tidak dipersalahkan secara tidak adil dalam penilaian HR.
+   * Masukkan nota sebab tersebut. Nota ini dipaparkan dalam jadual dan laporan supaya pihak pengurusan memahami keadaannya.
+   * **Penting**: Nota sebab tidak mengubah peratus. Tugasan yang tidak ditanda masih dikira sebagai *Missed*. Jika staf memang dikecualikan daripada sesi itu, gunakan **[- Remove Staff]**.
 
 ### 9.3 Menambah atau Membuang Staf dari Sesi
 * **[+ Add Staff]**: Jika ada staf baru yang ingin dimasukkan ke dalam sesi ini, klik butang ini dan pilih nama staf.
-* **[- Remove Staff]**: Jika ada staf yang tidak sepatutnya terlibat dalam sesi ini, klik butang ini untuk mengeluarkannya.
+* **[- Remove Staff]**: Jika ada staf yang tidak sepatutnya terlibat dalam sesi ini, klik butang ini untuk mengeluarkannya. Semua tandanya dalam sesi itu akan dipadam.
 
 ### 9.4 Muat Turun Data Sesi
 * Klik butang **[PDF]** di bahagian atas jadual untuk menjana laporan matriks sesi dalam bentuk PDF.
@@ -337,7 +358,7 @@ Di bahagian atas, sistem memaparkan tiga staf yang menduduki tempat teratas:
 
 Setiap kad memaparkan:
 * Nama Staf, Jabatan, dan Jawatan.
-* Jumlah mata terkumpul (contoh: `432 pts`).
+* Jumlah mata terkumpul (contoh: `2,808 pts`).
 * Kadar peratus kepatuhan (contoh: `100% Rate`).
 * Pecahan jumlah Like 👍, Comment 💬, dan Share 🔄 yang telah disahkan.
 
@@ -348,10 +369,10 @@ Di bawah podium, terdapat senarai kedudukan penuh staf dari nombor 1 hingga akhi
 * **Rank**: Kedudukan nombor (#1, #2, #3, ...).
 * **Total Score**: Jumlah mata interaksi yang diperoleh.
 * **Tier**: Lencana pencapaian staf:
-  * 💎 **Diamond**: Tahap tertinggi (pencapaian cemerlang berterusan).
-  * 🥇 **Gold**: Tahap cemerlang.
-  * 🥈 **Silver**: Tahap baik.
-  * 🥉 **Bronze**: Tahap permulaan.
+  * 💎 **Diamond**: Kadar siap 90% – 100%.
+  * 🥇 **Gold**: Kadar siap 75% – 89%.
+  * 🥈 **Silver**: Kadar siap 50% – 74%.
+  * 🥉 **Bronze**: Kadar siap bawah 50%.
 
 ### 10.3 Peraturan Pemarkahan (*Scoring Rules*) & Eksport CSV
 * Klik butang **[Scoring Rules]** untuk melihat formula kiraan mata sistem bagi setiap aktiviti Like, Comment, dan Share.
@@ -368,12 +389,14 @@ Modul **Reports** membolehkan HR menghasilkan laporan bercetak rasmi untuk diben
 ### 11.1 Memilih Tempoh Laporan (*Report Period*)
 Di sebelah kiri skrin, pilih skop tarikh laporan yang diperlukan:
 
-1. **Latest Session** (`Report 1.png`): Laporan bagi sesi pemantauan yang paling terkini diadakan.
-2. **Specific Session** (`Report 2.png`): Membolehkan anda memilih satu tarikh sesi pemantauan tertentu daripada menu pilihan turun.
-3. **All Sessions** (`Report 3.png`): Merangkumi semua 20+ sesi dalam sejarah sistem (arkib penuh).
-4. **This Month** (`Report 4.png`): Laporan menyeluruh bagi bulan semasa (contoh: 01 Okt hingga 12 Okt 2026).
-5. **This Year** (`Report 5.png`): Laporan tahunan organisasi (contoh: 01 Jan hingga 12 Okt 2026).
-6. **Custom Range** (`Report 6.png`): Anda boleh menetapkan sendiri **START DATE** dan **END DATE** mengikut tarikh yang dimahukan.
+1. **Latest Session**: Laporan bagi sesi pemantauan yang paling terkini diadakan.
+2. **Specific Session**: Membolehkan anda memilih satu tarikh sesi pemantauan tertentu daripada menu pilihan turun.
+3. **All Sessions**: Merangkumi semua sesi dalam sejarah sistem (arkib penuh).
+4. **This Month**: Laporan menyeluruh bagi bulan semasa (contoh: 01 Dis hingga 21 Dis 2026).
+5. **This Year**: Laporan tahunan organisasi (contoh: 01 Jan hingga 21 Dis 2026).
+6. **Custom Range**: Anda boleh menetapkan sendiri **START DATE** dan **END DATE** mengikut tarikh yang dimahukan.
+
+![Pilihan Julat Tarikh](./Report%206.png)
 
 ---
 
@@ -382,8 +405,10 @@ Di sebelah kiri skrin, pilih skop tarikh laporan yang diperlukan:
 ![Tetingkap Pilihan Jabatan](./Report%207.png)
 
 Apabila anda ingin memuat turun laporan, tetingkap **Select Units for Report** akan muncul:
-* **All Units**: Tandakan ini jika anda mahu laporan gabungan keseluruhan syarikat (merangkumi kesemua 9 jabatan).
-* **Pilihan Tersasar (Pick Specific)**: Sekiranya anda hanya mahu membentangkan laporan kepada Ketua Jabatan tertentu (contohnya Jabatan Akaun atau HR sahaja), tandakan kotak jabatan yang berkenaan sahaja (contoh: *Account*, *Account and Finance*, *Ageing*, *Human Resource*). Laporan yang dijana hanya akan mengandungi data staf bagi jabatan yang ditandakan.
+* **All Units**: Tandakan ini jika anda mahu laporan gabungan keseluruhan syarikat (merangkumi semua jabatan).
+* **Pilihan Tersasar (Pick Specific)**: Sekiranya anda hanya mahu membentangkan laporan kepada Ketua Jabatan tertentu (contohnya Jabatan Akaun atau HR sahaja), tandakan kotak jabatan yang berkenaan sahaja (contoh: *Akaun* dan *Sumber Manusia*). Laporan yang dijana hanya akan mengandungi data staf bagi jabatan yang ditandakan.
+
+Pilihan ini untuk Super Admin. Laporan Dept Admin sentiasa terhad kepada jabatannya sendiri.
 
 ---
 
@@ -422,7 +447,7 @@ Selepas memilih, tekan butang **[PDF]** atau **[Excel]** untuk memuat turun doku
 ### 12.1 Apakah Itu Snapshot?
 Fikirkan **Snapshot** seperti "mengambil gambar foto" keadaan Dashboard pada sesuatu saat. 
 
-Data media sosial sentiasa berubah dari masa ke masa. Dengan menyimpan snapshot pada setiap hujung bulan (contohnya 31 Ogos atau 30 September), HR mempunyai rekod bukti rasmi yang tidak akan berubah walaupun data pada bulan berikutnya bertambah.
+Data media sosial sentiasa berubah dari masa ke masa. Dengan menyimpan snapshot pada setiap hujung bulan (contohnya 31 Ogos atau 30 September), HR mempunyai salinan rekod yang tidak akan berubah walaupun data pada bulan berikutnya bertambah.
 
 ### 12.2 Cara Mengambil Snapshot Baru
 1. Pergi ke halaman **Dashboard**.
@@ -440,21 +465,24 @@ Di halaman **Snapshots**:
 
 ## ⚡ 13. Modul 10: Jejak Audit (Audit Trail)
 
-Modul **Audit Trail** ialah ciri keselamatan dan ketelusan yang paling penting dalam sistem SociHR.
+Modul **Audit Trail** merekodkan perubahan status tugasan staf supaya setiap perubahan boleh disemak semula.
 
 ![Halaman Audit Trail](./Audit%20Trail%201.png)
 
 ### 13.1 Mengapa Modul Ini Sangat Membantu HR?
 Pernahkah berlaku situasi di mana seorang staf berkata: *"Puan, saya dah like posting tu minggu lepas, kenapa status saya tertulis Missed?"*
 
-Dengan **Audit Trail**, pegawai HR tidak perlu bertegang leher atau berasa ragu-ragu. Setiap kali ada status yang diubah dalam sistem, sistem akan mencatat peristiwa tersebut secara automatik:
-* **TIMESTAMP**: Tarikh dan masa tepat peristiwa berlaku (contoh: `06 Oct 2026, 09:08 am`).
+Dengan **Audit Trail**, pegawai HR tidak perlu bertegang leher atau berasa ragu-ragu. Setiap kali status bertukar antara *Completed* dan *Missed*, sistem akan mencatatnya secara automatik:
+* **TIMESTAMP**: Tarikh dan masa tepat peristiwa berlaku (contoh: `21 Dec 2026, 12:11 pm`).
 * **STAFF MEMBER**: Nama kakitangan yang terlibat.
 * **DEPARTMENT**: Jabatan kakitangan.
 * **PLATFORM**: Platform media sosial yang berkaitan (contoh: `Tiktok`).
 * **SESSION DATE**: Tarikh sesi berkenaan.
 * **PREVIOUS → UPDATED STATUS**: Status asal ditukar kepada apa (contoh: dari 🟢 `Completed` ditukar kepada 🔴 `Missed`).
 * **UPDATED BY**: Nama akaun pentadbir yang melakukan perubahan tersebut (contoh: `admin`).
+
+> [!NOTE]
+> Status menjadi *Completed* hanya apabila Like, Comment dan Share semuanya ditanda. Menanda satu kotak sahaja mungkin tidak menghasilkan rekod audit. Sejarah audit juga akan terpadam jika sesi atau staf berkenaan dipadam secara kekal, jadi gunakan **Archive**.
 
 ### 13.2 Menapis Rekod Audit
 * Gunakan kotak carian untuk menapis mengikut nama staf, jabatan, atau platform.
@@ -487,12 +515,18 @@ Modul ini dikhususkan untuk **Super Admin** bagi mengawal siapa yang mempunyai a
 
 ### 15.1 Memahami Tahap Kuasa Pengguna (*User Roles*)
 Sistem SociHR mempunyai dua tahap peranan pengguna:
-1. 🟣 **Super Admin** (contoh: *admin*, *syaakiirr*):
+1. 🟣 **Super Admin** (contoh: *admin*):
    * Mempunyai kuasa penuh ke atas seluruh sistem.
    * Boleh melihat semua syarikat, semua jabatan, mengurus pengguna lain, dan mengubah sebarang tetapan.
-2. 🔵 **Dept Admin** (contoh: *adminhr*, *Agers*, *Rafiq*):
-   * Hanya mempunyai akses kepada data staf di bawah jabatan yang ditetapkan sahaja (contoh: pentadbir Jabatan Human Resource hanya boleh mengurus staf Human Resource).
-   * Menjaga kerahsiaan data antara jabatan.
+2. 🔵 **Dept Admin** (contoh: *hr_admin*, *akaun_admin*):
+   * Hanya melihat dan mengurus staf, tanda, dashboard dan laporan jabatannya sendiri (contoh: pentadbir Sumber Manusia hanya mengurus staf Sumber Manusia).
+   * Boleh mencipta, mengedit dan mengarkib sesi. Sesi dikongsi oleh semua jabatan, jadi perubahan ini turut dilihat oleh jabatan lain.
+   * Tidak boleh memadam sesi, atau membuang syarikat dan platform daripadanya, jika jabatan lain sudah menanda di situ.
+   * Tidak boleh mengarkib atau memadam staf.
+
+![Paparan Dept Admin](./Dept%20Admin%201.png)
+
+Dashboard Dept Admin memaparkan label **Viewing: nama jabatan only**, dan angkanya hanya untuk jabatan itu.
 
 ### 15.2 Cara Menambah Pentadbir Baru (*Add User*)
 1. Klik butang ungu **[+ Add User]** di bahagian atas kanan.
@@ -511,16 +545,16 @@ Sistem SociHR mempunyai dua tahap peranan pengguna:
 > **Jawapan**: Bergantung kepada kekerapan syarikat memuat naik hantaran rasmi di media sosial. Kebiasaannya, HR akan membuat sesi pemantauan pada setiap hari ada hantaran penting, atau membuat satu sesi mingguan bagi memantau hantaran sepanjang minggu berkenaan.
 
 ### S2: Apakah tindakan terbaik jika staf tidak mempunyai akaun media sosial tertentu (contohnya staf tiada akaun TikTok)?
-> **Jawapan**: Jangan biarkan status staf kosong atau bertukar menjadi 'Missed' tanpa sebab. Buka jadual matrik sesi pemantauan, klik butang **[Reason]** pada nama staf tersebut, dan catatkan nota seperti *"Tiada akaun TikTok peribadi"*. Ini memastikan data kepatuhan staf lain tidak terjejas secara tidak adil.
+> **Jawapan**: Klik butang **[Reason]** pada nama staf tersebut dan catatkan nota seperti *"Tiada akaun TikTok peribadi"* supaya sebabnya dipaparkan dalam laporan. Nota ini tidak mengubah peratus; tugasan itu masih dikira sebagai *Missed*. Jika staf dikecualikan sepenuhnya daripada sesi, gunakan **[- Remove Staff]**.
 
 ### S3: Bolehkah saya memuat turun laporan bagi seorang staf sahaja?
 > **Jawapan**: Ya! Anda boleh pergi ke menu **Staff**, klik pada nama staf tersebut untuk membuka halaman **Staff Profile**, dan klik butang **[Export PDF]** di situ untuk menjana slip laporan khas bagi staf berkenaan.
 
 ### S4: Apa yang perlu dilakukan jika sistem terasa perlahan atau tidak memaparkan data terkini?
-> **Jawapan**: Sistem SociHR menggunakan teknologi *caching* pantas. Sekiranya anda baru sahaja menanda status dan mahu data dipaparkan serta-merta pada laporan, cukup dengan menekan butang penyegar (*Refresh*) pada pelayar web anda (atau tekan kekunci `F5` / `Ctrl + R`).
+> **Jawapan**: Sistem SociHR menggunakan teknologi *caching* pantas. Sekiranya anda baru sahaja menanda status dan mahu data dipaparkan serta-merta pada laporan, tunggu kira-kira 30 saat, kemudian tekan butang penyegar (*Refresh*) pada pelayar web anda (atau tekan kekunci `F5` / `Ctrl + R`).
 
 ### S5: Adakah data staf yang dipadam (*Delete*) boleh dikembalikan?
-> **Jawapan**: Jika anda menggunakan butang **Archive**, data staf boleh dikembalikan bila-bila masa melalui menu **Archived**. Namun, jika anda menekan butang **Delete** (tong sampah merah) dan mengesahkannya, rekod tersebut akan dipadam secara kekal dari pangkalan data. Oleh itu, HR sentiasa disyorkan menggunakan fungsi **Archive** berbanding Delete.
+> **Jawapan**: Jika anda menggunakan butang **Archive**, data staf boleh dikembalikan bila-bila masa melalui menu **Archived**. Namun, jika anda menekan butang **Delete** (tong sampah merah) dan mengesahkannya, rekod tersebut akan dipadam secara kekal dari pangkalan data. Semua tanda dan sejarah audit staf itu turut dipadam. Oleh itu, HR sentiasa disyorkan menggunakan fungsi **Archive** berbanding Delete.
 
 ---
 
